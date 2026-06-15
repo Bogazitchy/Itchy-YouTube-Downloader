@@ -1,200 +1,229 @@
+<div align="center">
+
+<img src="modern_app/src/assets/itchy-logo.png" alt="ITCHY Video Downloader" width="560">
+
 # ITCHY Video Downloader
 
+**Modern, hizli ve cok platformlu masaustu video indirme araci.**
+
+YouTube, X/Twitter, Instagram, Vimeo, TikTok ve yt-dlp tarafindan desteklenen
+diger platformlardaki medyalari analiz edin; istediginiz format ve kaliteyle indirin.
+
+[![Version](https://img.shields.io/badge/version-2.0-00a870?style=for-the-badge)](https://github.com/Bogazitchy/Itchy-YouTube-Downloader/releases)
+[![Platform](https://img.shields.io/badge/platform-Windows-0078D4?style=for-the-badge&logo=windows11&logoColor=white)](#kurulum)
+[![Electron](https://img.shields.io/badge/Electron-39-47848F?style=for-the-badge&logo=electron&logoColor=white)](modern_app)
+[![React](https://img.shields.io/badge/React-19-20232A?style=for-the-badge&logo=react&logoColor=61DAFB)](modern_app/src)
+[![Python](https://img.shields.io/badge/Python-3.9+-3776AB?style=for-the-badge&logo=python&logoColor=white)](python_core)
+[![License](https://img.shields.io/badge/license-MIT-111827?style=for-the-badge)](#lisans)
+
+[Kurulum](#kurulum) · [Neler Sunuyor?](#neler-sunuyor) · [Kullanim](#kullanim) · [Gelistirme](#gelistirme)
+
+</div>
+
+---
+
+## Uygulamaya Bakis
+
 <p align="center">
-  <img src="modern_app/src/assets/itchy-logo.png" alt="ITCHY Downloader Logo" width="520">
+  <img src="docs/images/app-dark.png" alt="ITCHY ana indirme ekrani" width="100%">
 </p>
 
-Modern, glass efektli Windows masaustu video indirme uygulamasi. ITCHY; YouTube, X/Twitter, Instagram, Vimeo, TikTok ve yt-dlp tarafindan desteklenen diger platformlardaki videolari MP3, MP4 ve M4A formatlarinda analiz etmek, kalite secmek, indirmek, kuyruga almak, gecmisi ve istatistikleri takip etmek icin tasarlanmistir.
+<table>
+  <tr>
+    <td width="50%">
+      <img src="docs/images/app-queue.png" alt="ITCHY kuyruk ekrani">
+    </td>
+    <td width="50%">
+      <img src="docs/images/app-light-settings.png" alt="ITCHY light tema ve ayarlar ekrani">
+    </td>
+  </tr>
+  <tr>
+    <td align="center"><b>Kuyruk yonetimi</b></td>
+    <td align="center"><b>Light tema ve ayarlar</b></td>
+  </tr>
+</table>
 
-**Versiyon:** v2.0 | **Platform:** Windows | **Modern UI:** Electron + React | **Indirme motoru:** Python + yt-dlp | created by M.Mert
+## Neler Sunuyor?
 
----
+| | Ozellik | Aciklama |
+|---|---|---|
+| 🎬 | **Coklu platform** | YouTube, X/Twitter, Instagram, Vimeo, TikTok ve yt-dlp destekli diger siteler |
+| 🎚️ | **Format ve kalite** | MP3, MP4, M4A; platformun sundugu cozunurluk ve ses kaliteleri |
+| ⚡ | **Hazir profiller** | MP3 Muzik, MP4 720p, MP4 1080p ve Sadece Ses |
+| 📋 | **Kuyruk sistemi** | Birden fazla linki siraya ekleyip arka arkaya indirme |
+| ✂️ | **Klip kesme** | Baslangic ve bitis zamaniyla videonun belirli bolumunu alma |
+| 💬 | **Altyazi** | Desteklenen videolarda altyazi ve dil secimi |
+| 🖼️ | **Akilli onizleme** | Baslik, kanal, sure, izlenme, tahmini boyut ve yedekli thumbnail |
+| 📊 | **Gecmis ve istatistik** | Tamamlanan indirmeleri ve format dagilimini takip etme |
+| 🍪 | **Cookies destegi** | Giris isteyen Instagram/X linkleri icin opsiyonel `cookies.txt` |
+| 🌓 | **Modern tema** | Logo ile uyumlu glass arayuz, dark ve light gorunum |
 
-## One Cikanlar
+## Desteklenen Platformlar
 
-- Logo ile uyumlu yesil modern tema, dark/light mod ve glass efektli arayuz
-- Yeni ITCHY Downloader logosu ve genisletilmis marka alani
-- Calisan sol navigasyon: `Indir`, `Kuyruk`, `Gecmis`, `Istatistik`, `Ayarlar`
-- Modern, yuvarlak kenarli custom dropdown menuleri
-- Dropdown menulerinin kartlarin arkasinda kalmasini engelleyen ust katman sistemi
-- Format degisince kalite listesinin otomatik yenilenmesi
-- Video analizinden sonra thumbnail icin yedekli gorsel yukleme
-- YouTube disindaki desteklenen sosyal platform linklerini analiz edip indirme
-- Instagram/X gibi giris isteyebilen platformlar icin opsiyonel `cookies.txt` yolu
-- Iki kolonlu ana ekran: indirme kontrolleri solda, video onizleme ve ozet sagda
-- Hazir profiller: `MP3 Muzik`, `MP4 720p`, `MP4 1080p`, `Sadece Ses`
-- Indirme ozeti, son indirilenler, islem gunlugu ve istatistik panelleri
-- Python worker sayesinde arayuzden bagimsiz analiz/indirme altyapisi
+<div align="center">
 
----
+![YouTube](https://img.shields.io/badge/YouTube-supported-FF0000?style=flat-square&logo=youtube&logoColor=white)
+![X](https://img.shields.io/badge/X%20%2F%20Twitter-supported-000000?style=flat-square&logo=x&logoColor=white)
+![Instagram](https://img.shields.io/badge/Instagram-supported-E4405F?style=flat-square&logo=instagram&logoColor=white)
+![Vimeo](https://img.shields.io/badge/Vimeo-supported-1AB7EA?style=flat-square&logo=vimeo&logoColor=white)
+![TikTok](https://img.shields.io/badge/TikTok-supported-000000?style=flat-square&logo=tiktok&logoColor=white)
+![yt-dlp](https://img.shields.io/badge/yt--dlp-supported%20sites-00a870?style=flat-square)
+
+</div>
+
+> Platform destegi yt-dlp extractor'lerine baglidir. Bazi siteler bolge, hesap,
+> yas veya oturum dogrulamasi isteyebilir.
 
 ## Kurulum
 
-### Yontem 1 - Setup ile Kur
+### Windows Setup
 
-1. [Releases](https://github.com/Bogazitchy/Itchy-YouTube-Downloader/releases) sayfasindan `Itchy Video Downloader Setup 2.0.0.exe` dosyasini indir.
-2. Kurulum sihirbazini calistir.
-3. Masaustu veya Baslat Menusu kisayolundan uygulamayi ac.
+1. [Releases](https://github.com/Bogazitchy/Itchy-YouTube-Downloader/releases) sayfasini acin.
+2. `Itchy Video Downloader Setup 2.0.0.exe` dosyasini indirin.
+3. Setup dosyasini calistirip kurulum adimlarini tamamlayin.
+4. Masaustu veya Baslat Menusu kisayolundan uygulamayi acin.
 
-> Modern setup paketinde Python worker ve ffmpeg dosyalari gomulu gelir; ekstra ffmpeg kurulumu gerekmez.
+> Python worker ve FFmpeg kurulum paketine dahildir. Normal kullanim icin
+> ayrica Python, Node.js veya FFmpeg kurmaniz gerekmez.
 
-### Yontem 2 - Kaynak Koddan Calistir
+### Kaynak Koddan
 
-Gerekenler:
+Gereksinimler:
 
-- Python 3.9+
 - Node.js 20+
-- `ffmpeg.exe`, `ffprobe.exe`, `ffplay.exe`
-- `requirements.txt` icindeki Python paketleri
+- Python 3.9+
+- FFmpeg (`ffmpeg.exe`, `ffprobe.exe`, `ffplay.exe`)
 
-Python bagimliliklari:
-
-```bash
+```powershell
+git clone https://github.com/Bogazitchy/Itchy-YouTube-Downloader.git
+cd "Itchy-YouTube-Downloader"
 pip install -r requirements.txt
-```
-
-Modern masaustu arayuzunu gelistirme modunda calistirma:
-
-```bash
 cd modern_app
 npm install
 npm run desktop
 ```
 
-Windows installer paketi alma:
+## Kullanim
 
-```bash
+1. Desteklenen bir platformdaki video linkini yapistirin.
+2. **Analiz Et** butonuna basin.
+3. `MP3`, `MP4` veya `M4A` formatini secin.
+4. Kalite secin veya hazir profillerden birini kullanin.
+5. Gerekirse detayli seceneklerden klip, altyazi, cookies ve kayit klasorunu ayarlayin.
+6. **Indir** butonuna basin.
+
+### Cookies Gerektiren Linkler
+
+Bazi Instagram veya X/Twitter icerikleri oturum bilgisi olmadan indirilemez.
+Tarayicinizdan Netscape formatinda disari aktarilan `cookies.txt` dosyasinin
+yolunu **Ayarlar > Cookies dosyasi** alanina yazabilirsiniz.
+
+> Cookies dosyaniz hesap oturumu tasiyabilir. Dosyayi kimseyle paylasmayin ve
+> Git reposuna eklemeyin.
+
+## Formatlar
+
+| Cikti | Secenekler |
+|---|---|
+| **MP3** | 128, 192, 256, 320 kbps |
+| **M4A** | 128, 192, 256 kbps |
+| **MP4** | Platformun sundugu 144p - 2160p ve ozel cozunurlukler |
+
+Kalite listesi, analiz edilen platformun ve videonun gercek formatlarindan
+dinamik olarak olusturulur.
+
+## Mimari
+
+```mermaid
+flowchart LR
+    UI["Electron + React UI"]
+    IPC["Electron IPC"]
+    WORKER["Python Worker"]
+    YTDLP["yt-dlp"]
+    FFMPEG["FFmpeg"]
+    SITE["Video Platformu"]
+    FILE["Indirilen Dosya"]
+
+    UI --> IPC --> WORKER
+    WORKER --> YTDLP --> SITE
+    WORKER --> FFMPEG --> FILE
+    WORKER --> IPC --> UI
+```
+
+```text
+modern_app/
+├── electron/               Electron ana sureci ve IPC
+├── src/                    React arayuzu
+│   └── assets/             Logo ve UI varliklari
+└── package.json            Build ve NSIS ayarlari
+
+python_core/
+└── worker.py               Analiz, indirme, gecmis ve istatistik motoru
+
+itchy.py                    Korunan CustomTkinter surumu
+```
+
+## Gelistirme
+
+### Modern Arayuzu Calistirma
+
+```powershell
+cd modern_app
+npm install
+npm run desktop
+```
+
+### Windows Installer Olusturma
+
+```powershell
 cd modern_app
 npm run package
 ```
 
-Cikti `dist-modern/` klasorune olusur.
-
----
-
-## Kullanim
-
-1. `Video linki` alanina YouTube, X/Twitter, Instagram, Vimeo veya desteklenen baska bir platform linkini yapistir.
-2. `Analiz Et` butonuna bas.
-3. Format sec: `MP3`, `MP4` veya `M4A`.
-4. Kalite listesinden uygun secenegi sec veya hazir profillerden birini kullan.
-5. Gerekirse `Detayli secenekler` alanindan klip kesme, altyazi dili ve kayit klasorunu ayarla.
-6. `Indir` butonuna bas.
-
-Format degistirdiginde kalite listesi yeni formata gore temizlenir ve link varsa otomatik yeniden analiz edilir.
-
----
-
-## Modern Desktop Mimarisi
+Olusan paket:
 
 ```text
-modern_app/             -> Electron + React modern arayuz
-modern_app/src/assets/  -> UI gorselleri ve ITCHY logosu
-python_core/worker.py   -> JSON tabanli Python analiz/indirme worker'i
-itchy.py                -> Eski CustomTkinter surumu, geriye donuk olarak korunur
+dist-modern/Itchy Video Downloader Setup 2.0.0.exe
 ```
 
-Electron arayuz, Python worker ile JSON olaylari uzerinden haberlesir. Bu sayede indirme motoru arayuzden bagimsiz kalir.
+### Python Worker Kontrolu
 
----
-
-## Ozellikler
-
-### Tek Video Indirme
-
-- MP3, MP4 ve M4A format destegi
-- YouTube video ve Shorts linklerini temizleme/donusturme
-- X/Twitter, Instagram, Vimeo, TikTok ve yt-dlp destekli diger platformlardan video indirme
-- Video kalitelerini analizden sonra otomatik listeleme
-- Tahmini dosya boyutu gosterimi
-- Indirme ilerlemesi ve islem gunlugu
-
-### Modern Arayuz
-
-- Glass efektli kartlar
-- Logo ile uyumlu yesil tema
-- Dark/light tema destegi
-- Sol navigasyon sekmeleri
-- Yuvarlak kenarli custom dropdown menuleri
-- Thumbnail onizleme ve fallback thumbnail sistemi
-
-### Hazir Profiller
-
-- `MP3 Muzik`: yuksek kaliteli ses
-- `MP4 720p`: dengeli video indirme
-- `MP4 1080p`: yuksek kalite video
-- `Sadece Ses`: M4A ses cikisi
-
-### Detayli Secenekler
-
-- Klip kesme: baslangic ve bitis zamani girerek belirli bolumu indirme
-- Altyazi indirme
-- Altyazi dili secimi
-- Varsayilan veya ozel kayit klasoru
-- Gerekirse `cookies.txt` dosyasi ile giris gerektiren linkleri analiz etme
-
-### Kuyruk, Gecmis ve Istatistik
-
-- Kuyruga birden fazla link ekleme
-- Kuyrugu sirayla indirme
-- Indirme gecmisini `history.json` dosyasinda saklama
-- Format bazli indirme istatistikleri
-
----
-
-## Desteklenen Kaliteler
-
-| Format | Secenekler |
-| --- | --- |
-| MP3 | 128, 192, 256, 320 kbps |
-| M4A | 128, 192, 256 kbps |
-| MP4 | 144p, 240p, 360p, 480p, 720p, 1080p, 1440p, 2160p |
-
-Not: Video kaliteleri ilgili platformun sundugu formatlara gore degisir. Bazi Instagram/X linkleri herkese acik olsa bile giris veya cookie isteyebilir; bu durumda uygulamadaki `cookies.txt` yolu alanini kullanabilirsin.
-
----
-
-## v2.0 Guncellemeleri
-
-- Uygulama surumu v2.0 olarak guncellendi.
-- Yeni ITCHY Downloader logosu arayuze ve README'ye eklendi.
-- Tema, logonun yesil marka rengine gore yeniden ayarlandi.
-- Logo gorseli kirpildi ve sol marka alanina daha buyuk yerlestirildi.
-- Sol menu sekmeleri gercek sayfalara baglandi.
-- Native dropdownlar modern custom dropdownlar ile degistirildi.
-- Dropdownlarin kartlarin arkasinda kalma sorunu portal katmani ile giderildi.
-- Format degisince kalite listesinin eski formattan kalma sorunu duzeltildi.
-- Thumbnail gorunmeme sorunu icin yedekli thumbnail sistemi eklendi.
-- Uygulama YouTube odakli yapi yerine genel video indirici mantigina tasindi.
-- X/Twitter, Instagram, Vimeo, TikTok ve yt-dlp destekli diger platform linkleri icin analiz/indirme destegi eklendi.
-- Giris veya oturum isteyebilen platformlar icin opsiyonel `cookies.txt` yolu eklendi.
-- YouTube disi linklerin yanlislikla YouTube linkine donusturulmesine neden olabilecek URL temizleme mantigi duzeltildi.
-- YouTube disi platformlardaki format id'leriyle calisacak genel MP4 kalite secimi eklendi.
-- Kurulum paketi kullanici bazli kurulumla acilacak sekilde duzenlendi.
-- Installer dosya adi `Itchy Video Downloader Setup 2.0.0.exe` olarak sabitlendi.
-
----
-
-## Dosya Yapisi
-
-```text
-itchy.py                 -> Eski Python/CustomTkinter uygulamasi
-requirements.txt         -> Python bagimliliklari
-build_windows.bat        -> Eski Python UI icin Windows build scripti
-ItchyDownloader.spec     -> PyInstaller spec dosyasi
-modern_app/              -> Modern React/Electron desktop kabugu
-python_core/             -> Arayuzden bagimsiz Python worker
-setup.iss                -> Eski Inno Setup kurulum scripti
-logo.ico                 -> Uygulama ikonu
-history.json             -> Indirme gecmisi
-stats.json               -> Istatistikler
-ffmpeg.exe               -> Medya isleme araci
-ffprobe.exe              -> Medya analiz araci
-ffplay.exe               -> Medya oynatici
+```powershell
+python -m py_compile python_core/worker.py
+python python_core/worker.py stats --payload "{}"
 ```
 
----
+## v2.0
+
+- Electron + React tabanli modern masaustu arayuzu
+- Logo ile uyumlu yesil glass tema
+- Dark/light gorunum
+- Coklu platform analiz ve indirme
+- Genel platform format secimi
+- Custom ve ust katmanda acilan dropdown sistemi
+- Calisan Kuyruk, Gecmis, Istatistik ve Ayarlar sayfalari
+- Yedekli thumbnail yukleme
+- Cookies dosyasi destegi
+- Kullanici bazli Windows installer
+
+Detayli degisiklik listesi: [UPDATE_NOTES_v2.0.md](UPDATE_NOTES_v2.0.md)
+
+## Yasal Kullanim
+
+Bu proje yalnizca indirme izniniz bulunan, size ait olan veya acik lisansla
+sunulan icerikler icin kullanilmalidir. Platformlarin kullanim kosullarina ve
+yerel telif hakki mevzuatina uymak kullanicinin sorumlulugundadir.
 
 ## Lisans
 
-MIT
+Bu proje MIT Lisansi ile sunulur.
+
+---
+
+<div align="center">
+
+**ITCHY Video Downloader** · created by **M.Mert**
+
+[⬆ Basa don](#itchy-video-downloader)
+
+</div>
