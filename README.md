@@ -4,133 +4,123 @@
 
 # ITCHY Video Downloader
 
-**Modern, hizli ve cok platformlu masaustu video indirme araci.**
+Modern Windows masaustu icin hazirlanmis, cok platformlu video ve ses indirme araci.
 
-YouTube, X/Twitter, Instagram, Vimeo, TikTok ve yt-dlp tarafindan desteklenen
-diger platformlardaki medyalari analiz edin; istediginiz format ve kaliteyle indirin.
+YouTube, X/Twitter, Instagram, TikTok, Vimeo ve yt-dlp tarafindan desteklenen pek cok platformdan medya analiz edin, kalite secin, kuyruga alin ve tek tikla indirin.
 
-[![Version](https://img.shields.io/badge/version-2.0-00a870?style=for-the-badge)](https://github.com/Bogazitchy/Itchy-YouTube-Downloader/releases)
-[![Platform](https://img.shields.io/badge/platform-Windows-0078D4?style=for-the-badge&logo=windows11&logoColor=white)](#kurulum)
+[![Version](https://img.shields.io/badge/version-2.0.0-00a870?style=for-the-badge)](https://github.com/Bogazitchy/Itchy-YouTube-Downloader/releases/tag/v2.0.0)
+[![Windows](https://img.shields.io/badge/Windows-Setup-0078D4?style=for-the-badge&logo=windows11&logoColor=white)](https://github.com/Bogazitchy/Itchy-YouTube-Downloader/releases)
 [![Electron](https://img.shields.io/badge/Electron-39-47848F?style=for-the-badge&logo=electron&logoColor=white)](modern_app)
 [![React](https://img.shields.io/badge/React-19-20232A?style=for-the-badge&logo=react&logoColor=61DAFB)](modern_app/src)
-[![Python](https://img.shields.io/badge/Python-3.9+-3776AB?style=for-the-badge&logo=python&logoColor=white)](python_core)
-[![License](https://img.shields.io/badge/license-MIT-111827?style=for-the-badge)](#lisans)
+[![yt-dlp](https://img.shields.io/badge/yt--dlp-auto_update-00a870?style=for-the-badge)](python_core/worker.py)
 
-[Kurulum](#kurulum) · [Neler Sunuyor?](#neler-sunuyor) · [Kullanim](#kullanim) · [Gelistirme](#gelistirme)
+[Indir](https://github.com/Bogazitchy/Itchy-YouTube-Downloader/releases/latest) · [Ozellikler](#ozellikler) · [Formatlar](#formatlar) · [Kurulum](#kurulum) · [Gelistirme](#gelistirme)
 
 </div>
 
 ---
 
-## Uygulamaya Bakis
+## Uygulama
 
 <p align="center">
-  <img src="docs/images/app-dark.png" alt="ITCHY ana indirme ekrani" width="100%">
+  <img src="docs/images/itchy-showcase.gif" alt="ITCHY Video Downloader tanitim GIF" width="100%">
 </p>
 
 <table>
   <tr>
     <td width="50%">
-      <img src="docs/images/app-queue.png" alt="ITCHY kuyruk ekrani">
+      <img src="docs/images/app-dark.png" alt="Dark tema ana indirme paneli">
     </td>
     <td width="50%">
-      <img src="docs/images/app-light-settings.png" alt="ITCHY light tema ve ayarlar ekrani">
+      <img src="docs/images/app-light-settings.png" alt="Light tema ve ayarlar">
+    </td>
+  </tr>
+  <tr>
+    <td align="center"><b>Modern indirme paneli</b></td>
+    <td align="center"><b>Light tema ve ayarlar</b></td>
+  </tr>
+  <tr>
+    <td width="50%">
+      <img src="docs/images/app-queue.png" alt="Kuyruk ekrani">
+    </td>
+    <td width="50%">
+      <img src="docs/images/format-menu.png" alt="Desteklenen format menusu">
     </td>
   </tr>
   <tr>
     <td align="center"><b>Kuyruk yonetimi</b></td>
-    <td align="center"><b>Light tema ve ayarlar</b></td>
+    <td align="center"><b>Geniş format secimi</b></td>
   </tr>
 </table>
 
-## Neler Sunuyor?
+## Ozellikler
 
-| | Ozellik | Aciklama |
+| Alan | Ozellik |
+|---|---|
+| Platform | YouTube, X/Twitter, Instagram, TikTok, Vimeo ve yt-dlp destekli siteler |
+| Format | MP4, WEBM, MKV, MOV, AVI, MP3, M4A, OPUS, FLAC, WAV, OGG |
+| Kalite | Videoya gore dinamik cozunurluk, ses icin bitrate secimi |
+| Kuyruk | Birden fazla linki siraya alip arka arkaya indirme |
+| Onizleme | Baslik, kanal, sure, izlenme, tahmini boyut ve thumbnail |
+| Klip | Baslangic ve bitis zamaniyla kisa bolum indirme |
+| Altyazi | Desteklenen videolarda altyazi ve dil secimi |
+| Bildirim | Basarili indirme ve hata durumunda Windows bildirimi |
+| Ses | Buton tiklama, basari ve hata sesleri |
+| Klasor | Indirme bitince dosya konumunu otomatik acma, ayarlardan kapatma |
+| Guncelleme | Acilista yt-dlp surum kontrolu ve tek tikla guncelleme |
+| Tema | Dark ve light mod, logo ile uyumlu glass arayuz |
+
+## Formatlar
+
+| Kategori | Desteklenen ciktilar | Not |
 |---|---|---|
-| 🎬 | **Coklu platform** | YouTube, X/Twitter, Instagram, Vimeo, TikTok ve yt-dlp destekli diger siteler |
-| 🎚️ | **Format ve kalite** | MP3, MP4, M4A; platformun sundugu cozunurluk ve ses kaliteleri |
-| ⚡ | **Hazir profiller** | MP3 Muzik, MP4 720p, MP4 1080p ve Sadece Ses |
-| 📋 | **Kuyruk sistemi** | Birden fazla linki siraya ekleyip arka arkaya indirme |
-| ✂️ | **Klip kesme** | Baslangic ve bitis zamaniyla videonun belirli bolumunu alma |
-| 💬 | **Altyazi** | Desteklenen videolarda altyazi ve dil secimi |
-| 🖼️ | **Akilli onizleme** | Baslik, kanal, sure, izlenme, tahmini boyut ve yedekli thumbnail |
-| 📊 | **Gecmis ve istatistik** | Tamamlanan indirmeleri ve format dagilimini takip etme |
-| 🍪 | **Cookies destegi** | Giris isteyen Instagram/X linkleri icin opsiyonel `cookies.txt` |
-| 🌓 | **Modern tema** | Logo ile uyumlu glass arayuz, dark ve light gorunum |
+| Video | MP4, WEBM, MKV, MOV, AVI | FFmpeg ile hedef container'a donusturulur |
+| Ses genel | Ses (Genel) | Platformun sundugu en iyi ses akisini alir |
+| Ses donusturme | MP3, M4A, OPUS, FLAC, WAV, OGG | FFmpeg audio extractor ile uretilir |
 
-## Desteklenen Platformlar
+Kalite listesi link analizinden sonra olusur. Uygulama, videonun gercek formatlarini okur ve secilen cikti tipine gore uygun kalite listesini sunar.
 
-<div align="center">
+## Otomatik yt-dlp Kontrolu
 
-![YouTube](https://img.shields.io/badge/YouTube-supported-FF0000?style=flat-square&logo=youtube&logoColor=white)
-![X](https://img.shields.io/badge/X%20%2F%20Twitter-supported-000000?style=flat-square&logo=x&logoColor=white)
-![Instagram](https://img.shields.io/badge/Instagram-supported-E4405F?style=flat-square&logo=instagram&logoColor=white)
-![Vimeo](https://img.shields.io/badge/Vimeo-supported-1AB7EA?style=flat-square&logo=vimeo&logoColor=white)
-![TikTok](https://img.shields.io/badge/TikTok-supported-000000?style=flat-square&logo=tiktok&logoColor=white)
-![yt-dlp](https://img.shields.io/badge/yt--dlp-supported%20sites-00a870?style=flat-square)
+ITCHY acildiginda arka planda yt-dlp surumunu kontrol eder.
 
-</div>
+```mermaid
+flowchart LR
+    APP["Uygulama acilir"] --> CHECK["yt-dlp surumu kontrol edilir"]
+    CHECK -->|Guncel| READY["Kullanima hazir"]
+    CHECK -->|Yeni surum var| CARD["Ufak guncelleme karti"]
+    CARD --> BTN["Guncelle butonu"]
+    BTN --> VENDOR["Yeni yt-dlp vendor klasorune kurulur"]
+    VENDOR --> READY
+```
 
-> Platform destegi yt-dlp extractor'lerine baglidir. Bazi siteler bolge, hesap,
-> yas veya oturum dogrulamasi isteyebilir.
+Paketli uygulamada da guncelleme calisir. Yeni yt-dlp surumu uygulamanin `vendor` klasorune kurulur ve sonraki indirmelerde otomatik kullanilir.
 
 ## Kurulum
 
 ### Windows Setup
 
-1. [Releases](https://github.com/Bogazitchy/Itchy-YouTube-Downloader/releases) sayfasini acin.
+1. [Releases](https://github.com/Bogazitchy/Itchy-YouTube-Downloader/releases/latest) sayfasini acin.
 2. `Itchy Video Downloader Setup 2.0.0.exe` dosyasini indirin.
-3. Setup dosyasini calistirip kurulum adimlarini tamamlayin.
-4. Masaustu veya Baslat Menusu kisayolundan uygulamayi acin.
+3. Setup dosyasini calistirin.
+4. Baslat Menusu veya masaustu kisayolundan ITCHY'yi acin.
 
-> Python worker ve FFmpeg kurulum paketine dahildir. Normal kullanim icin
-> ayrica Python, Node.js veya FFmpeg kurmaniz gerekmez.
-
-### Kaynak Koddan
-
-Gereksinimler:
-
-- Node.js 20+
-- Python 3.9+
-- FFmpeg (`ffmpeg.exe`, `ffprobe.exe`, `ffplay.exe`)
-
-```powershell
-git clone https://github.com/Bogazitchy/Itchy-YouTube-Downloader.git
-cd "Itchy-YouTube-Downloader"
-pip install -r requirements.txt
-cd modern_app
-npm install
-npm run desktop
-```
+> Python, yt-dlp worker ve FFmpeg kurulum paketine dahildir. Normal kullanim icin ayrica Node.js, Python veya FFmpeg kurmaniz gerekmez.
 
 ## Kullanim
 
-1. Desteklenen bir platformdaki video linkini yapistirin.
+1. Video veya medya linkini yapistirin.
 2. **Analiz Et** butonuna basin.
-3. `MP3`, `MP4` veya `M4A` formatini secin.
-4. Kalite secin veya hazir profillerden birini kullanin.
-5. Gerekirse detayli seceneklerden klip, altyazi, cookies ve kayit klasorunu ayarlayin.
+3. Format listesinden cikti tipini secin.
+4. Kaliteyi belirleyin.
+5. Gerekirse detayli seceneklerden altyazi, klip kesme, cookies veya kayit klasorunu ayarlayin.
 6. **Indir** butonuna basin.
 
 ### Cookies Gerektiren Linkler
 
-Bazi Instagram veya X/Twitter icerikleri oturum bilgisi olmadan indirilemez.
-Tarayicinizdan Netscape formatinda disari aktarilan `cookies.txt` dosyasinin
-yolunu **Ayarlar > Cookies dosyasi** alanina yazabilirsiniz.
+Bazi Instagram, X/Twitter veya ozel icerikler oturum bilgisi isteyebilir. Netscape formatindaki `cookies.txt` dosyasinin yolunu **Ayarlar > Cookies dosyasi** alanina yazabilirsiniz.
 
-> Cookies dosyaniz hesap oturumu tasiyabilir. Dosyayi kimseyle paylasmayin ve
-> Git reposuna eklemeyin.
-
-## Formatlar
-
-| Cikti | Secenekler |
-|---|---|
-| **MP3** | 128, 192, 256, 320 kbps |
-| **M4A** | 128, 192, 256 kbps |
-| **MP4** | Platformun sundugu 144p - 2160p ve ozel cozunurlukler |
-
-Kalite listesi, analiz edilen platformun ve videonun gercek formatlarindan
-dinamik olarak olusturulur.
+> Cookies dosyaniz hesap oturumu tasiyabilir. Kimseyle paylasmayin ve repoya eklemeyin.
 
 ## Mimari
 
@@ -141,31 +131,33 @@ flowchart LR
     WORKER["Python Worker"]
     YTDLP["yt-dlp"]
     FFMPEG["FFmpeg"]
-    SITE["Video Platformu"]
-    FILE["Indirilen Dosya"]
+    VENDOR["vendor yt-dlp"]
+    SITE["Medya platformu"]
+    FILE["Indirilen dosya"]
 
     UI --> IPC --> WORKER
     WORKER --> YTDLP --> SITE
+    WORKER --> VENDOR
     WORKER --> FFMPEG --> FILE
     WORKER --> IPC --> UI
 ```
 
 ```text
 modern_app/
-├── electron/               Electron ana sureci ve IPC
-├── src/                    React arayuzu
-│   └── assets/             Logo ve UI varliklari
-└── package.json            Build ve NSIS ayarlari
+  electron/        Electron ana sureci ve IPC
+  src/             React arayuzu
+  package.json     Build ve paketleme komutlari
 
 python_core/
-└── worker.py               Analiz, indirme, gecmis ve istatistik motoru
+  worker.py        Analiz, indirme, format, guncelleme ve istatistik motoru
 
-itchy.py                    Korunan CustomTkinter surumu
+setup.iss          Inno Setup installer scripti
+dist-modern/       Uretilen Windows setup ciktilari
 ```
 
 ## Gelistirme
 
-### Modern Arayuzu Calistirma
+### Modern arayuzu calistirma
 
 ```powershell
 cd modern_app
@@ -173,57 +165,55 @@ npm install
 npm run desktop
 ```
 
-### Windows Installer Olusturma
+### Worker kontrolu
+
+```powershell
+python -m py_compile python_core/worker.py
+python python_core/worker.py check_updates --payload "{}"
+python python_core/worker.py stats --payload "{}"
+```
+
+### Windows setup olusturma
 
 ```powershell
 cd modern_app
 npm run package
 ```
 
-Olusan paket:
+Olusan dosya:
 
 ```text
 dist-modern/Itchy Video Downloader Setup 2.0.0.exe
 ```
 
-### Python Worker Kontrolu
+## v2.0.0
 
-```powershell
-python -m py_compile python_core/worker.py
-python python_core/worker.py stats --payload "{}"
-```
-
-## v2.0
-
-- Electron + React tabanli modern masaustu arayuzu
-- Logo ile uyumlu yesil glass tema
-- Dark/light gorunum
-- Coklu platform analiz ve indirme
-- Genel platform format secimi
-- Custom ve ust katmanda acilan dropdown sistemi
-- Calisan Kuyruk, Gecmis, Istatistik ve Ayarlar sayfalari
+- Electron + React modern masaustu arayuzu
+- Inno Setup ile calisan Windows installer
+- 12 cikti formati: MP4, WEBM, MKV, MOV, AVI, Ses Genel, MP3, M4A, OPUS, FLAC, WAV, OGG
+- Acilista yt-dlp guncelleme kontrolu
+- Tek tikla yt-dlp guncelleme
+- Bildirim, ses ve otomatik klasor acma
+- Kuyruk, gecmis, istatistik ve ayarlar sayfalari
 - Yedekli thumbnail yukleme
 - Cookies dosyasi destegi
-- Kullanici bazli Windows installer
 
-Detayli degisiklik listesi: [UPDATE_NOTES_v2.0.md](UPDATE_NOTES_v2.0.md)
+Detaylar: [RELEASE_NOTES_v2.0.0.md](RELEASE_NOTES_v2.0.0.md)
 
 ## Yasal Kullanim
 
-Bu proje yalnizca indirme izniniz bulunan, size ait olan veya acik lisansla
-sunulan icerikler icin kullanilmalidir. Platformlarin kullanim kosullarina ve
-yerel telif hakki mevzuatina uymak kullanicinin sorumlulugundadir.
+Bu proje yalnizca indirme izniniz bulunan, size ait olan veya acik lisansla sunulan icerikler icin kullanilmalidir. Platformlarin kullanim kosullarina ve yerel telif hakki mevzuatina uymak kullanicinin sorumlulugundadir.
 
 ## Lisans
 
-Bu proje MIT Lisansi ile sunulur.
+MIT
 
 ---
 
 <div align="center">
 
-**ITCHY Video Downloader** · created by **M.Mert**
+**ITCHY Video Downloader** · Bogazitchy
 
-[⬆ Basa don](#itchy-video-downloader)
+[Basa don](#itchy-video-downloader)
 
 </div>

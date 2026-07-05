@@ -1,4 +1,4 @@
-const { app, BrowserWindow, ipcMain } = require('electron');
+const { app, BrowserWindow, Notification, ipcMain, shell } = require('electron');
 const path = require('node:path');
 const { spawn } = require('node:child_process');
 const readline = require('node:readline');
@@ -133,4 +133,30 @@ ipcMain.handle('worker:run', async (event, command, payload) => {
       }
     });
   });
+});
+
+ipcMain.handle('system:openPath', async (_event, targetPath) => {
+  if (!targetPath) return { ok: false, error: 'Path is empty' };
+  try {
+    if (fs.existsSync(targetPath) && fs.statSync(targetPath).isFile()) {
+      shell.showItemInFolder(targetPath);
+      return { ok: true };
+    }
+  } catch {
+    // Fall back to opening the path below.
+  }
+  const result = await shell.openPath(targetPath);
+  return { ok: result === '', error: result };
+});
+
+ipcMain.handle('system:notify', async (_event, payload = {}) => {
+  if (!Notification.isSupported()) return { ok: false, error: 'Notifications are not supported' };
+  const notification = new Notification({
+    title: payload.title || 'ITCHY Video Downloader',
+    body: payload.body || '',
+    silent: Boolean(payload.silent),
+    icon: path.join(rootPath(), 'logo.ico'),
+  });
+  notification.show();
+  return { ok: true };
 });

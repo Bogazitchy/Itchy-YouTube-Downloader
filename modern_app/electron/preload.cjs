@@ -10,4 +10,10 @@ contextBridge.exposeInMainWorld('itchy', {
       ipcRenderer.removeListener('worker:event', listener);
     });
   },
+  openPath(targetPath) {
+    return ipcRenderer.invoke('system:openPath', targetPath);
+  },
+  notify(payload) {
+    return ipcRenderer.invoke('system:notify', payload);
+  },
 });

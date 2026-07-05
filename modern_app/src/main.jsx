@@ -28,11 +28,28 @@ import itchyLogo from './assets/itchy-logo.png';
 
 const api = window.itchy;
 
+const formatOptions = [
+  { value: 'mp4', label: 'MP4 (Video)', type: 'video' },
+  { value: 'webm', label: 'WEBM (Video)', type: 'video' },
+  { value: 'mkv', label: 'MKV (Video)', type: 'video' },
+  { value: 'mov', label: 'MOV (Video)', type: 'video' },
+  { value: 'avi', label: 'AVI (Video)', type: 'video' },
+  { value: 'audio', label: 'Ses (Genel)', type: 'audio' },
+  { value: 'mp3', label: 'MP3 (Ses)', type: 'audio' },
+  { value: 'm4a', label: 'M4A (Ses)', type: 'audio' },
+  { value: 'opus', label: 'OPUS (Ses)', type: 'audio' },
+  { value: 'flac', label: 'FLAC (Ses)', type: 'audio' },
+  { value: 'wav', label: 'WAV (Ses)', type: 'audio' },
+  { value: 'ogg', label: 'OGG (Ses)', type: 'audio' },
+];
+
+const formatLabels = Object.fromEntries(formatOptions.map((item) => [item.value, item.label]));
+
 const profiles = [
   { id: 'music', label: 'MP3 Muzik', mode: 'mp3', quality: '320k', icon: Music2 },
   { id: 'balanced', label: 'MP4 720p', mode: 'mp4', quality: '720p', icon: FileVideo },
   { id: 'fullhd', label: 'MP4 1080p', mode: 'mp4', quality: '1080p', icon: Sparkles },
-  { id: 'audio', label: 'Sadece Ses', mode: 'm4a', quality: '256k', icon: FileAudio },
+  { id: 'audio', label: 'Sadece Ses', mode: 'audio', quality: 'best', icon: FileAudio },
 ];
 
 const navItems = [
@@ -158,13 +175,55 @@ function App() {
   const [subLang, setSubLang] = useState('tr');
   const [outputDir, setOutputDir] = useState('');
   const [cookiesPath, setCookiesPath] = useState('');
+  const [autoOpenFolder, setAutoOpenFolder] = useState(() => localStorage.getItem('itchy:autoOpenFolder') !== 'false');
   const [queueUrl, setQueueUrl] = useState('');
   const [queueItems, setQueueItems] = useState([]);
   const [queueRunning, setQueueRunning] = useState(false);
   const [thumbnailIndex, setThumbnailIndex] = useState(0);
+  const [updateInfo, setUpdateInfo] = useState(null);
+  const [isUpdatingDependency, setIsUpdatingDependency] = useState(false);
+  const audioContextRef = useRef(null);
 
   const addLog = (message) => {
     setLog((items) => [`${new Date().toLocaleTimeString('tr-TR')}  ${message}`, ...items].slice(0, 80));
+  };
+
+  const playSound = (type = 'click') => {
+    try {
+      const AudioContext = window.AudioContext || window.webkitAudioContext;
+      const context = audioContextRef.current || new AudioContext();
+      audioContextRef.current = context;
+      if (context.state === 'suspended') context.resume();
+      const oscillator = context.createOscillator();
+      const gain = context.createGain();
+      const tones = {
+        click: [520, 0.025, 0.018],
+        success: [740, 0.12, 0.035],
+        error: [180, 0.18, 0.05],
+      };
+      const [frequency, duration, volume] = tones[type] || tones.click;
+      oscillator.frequency.value = frequency;
+      oscillator.type = type === 'error' ? 'sawtooth' : 'sine';
+      gain.gain.setValueAtTime(volume, context.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.001, context.currentTime + duration);
+      oscillator.connect(gain);
+      gain.connect(context.destination);
+      oscillator.start();
+      oscillator.stop(context.currentTime + duration);
+    } catch {
+      // Sound feedback is optional.
+    }
+  };
+
+  const notify = (title, body, type = 'info') => {
+    api?.notify?.({ title, body, silent: true }).catch(() => {});
+    playSound(type);
+  };
+
+  const openDownloadLocation = async (targetPath) => {
+    if (!autoOpenFolder || !targetPath) return;
+    const result = await api?.openPath?.(targetPath);
+    if (result && !result.ok) addLog(`Konum acilamadi: ${result.error || targetPath}`);
   };
 
   const selectedQuality = useMemo(() => {
@@ -195,11 +254,25 @@ function App() {
 
   useEffect(() => {
     refreshSideData();
+    checkDependencyUpdates();
   }, []);
 
   useEffect(() => {
     document.documentElement.dataset.theme = theme;
   }, [theme]);
+
+  useEffect(() => {
+    localStorage.setItem('itchy:autoOpenFolder', String(autoOpenFolder));
+  }, [autoOpenFolder]);
+
+  useEffect(() => {
+    const onPointerUp = (event) => {
+      const button = event.target.closest?.('button');
+      if (button && !button.disabled) playSound('click');
+    };
+    document.addEventListener('pointerup', onPointerUp);
+    return () => document.removeEventListener('pointerup', onPointerUp);
+  }, []);
 
   async function analyze(nextMode = mode, preferredQuality = '') {
     if (!url.trim()) {
@@ -223,6 +296,45 @@ function App() {
       addLog(`Hata: ${error.message}`);
     } finally {
       setIsBusy(false);
+    }
+  }
+
+  async function checkDependencyUpdates() {
+    try {
+      const result = await api.runWorker('check_updates', {});
+      setUpdateInfo(result);
+      if (result.updateAvailable) {
+        addLog(`yt-dlp guncellemesi var: ${result.currentVersion} -> ${result.latestVersion}`);
+      }
+    } catch (error) {
+      addLog(`Guncelleme kontrolu yapilamadi: ${error.message}`);
+    }
+  }
+
+  async function updateYtDlp() {
+    setIsUpdatingDependency(true);
+    setStatus('yt-dlp guncelleniyor');
+    try {
+      const result = await api.runWorker('update_ytdlp', {}, (event) => {
+        if (event.event === 'status') {
+          setStatus(event.message);
+          addLog(event.message);
+        }
+      });
+      setUpdateInfo({
+        ...result,
+        updateAvailable: false,
+        currentVersion: result.latestVersion || result.currentVersion,
+      });
+      setStatus('yt-dlp guncellendi');
+      addLog(result.message || 'yt-dlp guncellendi.');
+      notify('yt-dlp guncellendi', result.latestVersion || '', 'success');
+    } catch (error) {
+      setStatus('yt-dlp guncellenemedi');
+      addLog(`yt-dlp guncelleme hatasi: ${error.message}`);
+      notify('yt-dlp guncellenemedi', error.message, 'error');
+    } finally {
+      setIsUpdatingDependency(false);
     }
   }
 
@@ -251,7 +363,10 @@ function App() {
         }
         if (event.event === 'done') {
           setStatus('Indirme tamamlandi');
-          addLog('Indirme tamamlandi.');
+          const title = event.record?.title || video?.title || 'Video';
+          addLog(`Indirme tamamlandi: ${title}`);
+          notify('Video basariyla indirildi', title, 'success');
+          openDownloadLocation(event.filepath || event.outdir);
         }
       },
     );
@@ -271,6 +386,7 @@ function App() {
     } catch (error) {
       setStatus('Indirme basarisiz');
       addLog(`Hata: ${error.message}`);
+      notify('Indirme basarisiz', error.message, 'error');
     } finally {
       setIsBusy(false);
     }
@@ -294,6 +410,8 @@ function App() {
       analyze(nextMode);
     }
   }
+
+  const modeLabel = (value) => formatLabels[value] || String(value || '').toUpperCase();
 
   function addQueueItem() {
     const link = queueUrl.trim();
@@ -320,6 +438,7 @@ function App() {
     } catch (error) {
       setStatus('Kuyruk durdu');
       addLog(`Kuyruk hatasi: ${error.message}`);
+      notify('Kuyruk indirmesi basarisiz', error.message, 'error');
     } finally {
       setQueueRunning(false);
       setIsBusy(false);
@@ -355,16 +474,23 @@ function App() {
           })}
         </div>
 
+        {updateInfo?.updateAvailable && (
+          <div className="glass-card update-card">
+            <div>
+              <strong>yt-dlp guncellemesi var</strong>
+              <span>{updateInfo.currentVersion} {'->'} {updateInfo.latestVersion}</span>
+            </div>
+            <button className="soft-action" disabled={isUpdatingDependency} onClick={updateYtDlp}>
+              <RefreshCw size={17} />
+              {isUpdatingDependency ? 'Guncelleniyor' : 'Guncelle'}
+            </button>
+          </div>
+        )}
+
         <div className="control-grid">
           <div className="glass-card">
             <label>Format</label>
-            <div className="segmented">
-              {['mp3', 'mp4', 'm4a'].map((item) => (
-                <button key={item} className={mode === item ? 'selected' : ''} onClick={() => changeMode(item)}>
-                  {item.toUpperCase()}
-                </button>
-              ))}
-            </div>
+            <SoftSelect value={mode} options={formatOptions} onChange={changeMode} placeholder="Format sec" />
           </div>
 
           <div className="glass-card">
@@ -385,6 +511,10 @@ function App() {
             <label className="check-row">
               <input type="checkbox" checked={subtitle} onChange={(e) => setSubtitle(e.target.checked)} />
               Altyazi indir
+            </label>
+            <label className="check-row">
+              <input type="checkbox" checked={autoOpenFolder} onChange={(e) => setAutoOpenFolder(e.target.checked)} />
+              Bitince klasoru ac
             </label>
             <SoftSelect value={subLang} options={subtitleLanguages} onChange={setSubLang} placeholder="Dil" />
                 <div className="folder-row">
@@ -434,7 +564,7 @@ function App() {
         <div className="glass-card summary-card">
           <h3>Indirme ozeti</h3>
           <dl>
-            <dt>Format</dt><dd>{mode.toUpperCase()}</dd>
+            <dt>Format</dt><dd>{modeLabel(mode)}</dd>
             <dt>Kalite</dt><dd>{selectedQuality || '-'}</dd>
             <dt>Tahmini boyut</dt><dd>{video?.estimatedSize || '-'}</dd>
             <dt>Kayit</dt><dd>{outputDir || 'Downloads'}</dd>
@@ -478,7 +608,7 @@ function App() {
           <div className="glass-card queue-row" key={item.id}>
             <div>
               <strong>{item.url}</strong>
-              <span>{item.mode.toUpperCase()} - {item.quality}</span>
+              <span>{modeLabel(item.mode)} - {item.quality}</span>
             </div>
             <span className="status-chip">{item.status}</span>
             <button className="icon-button" onClick={() => setQueueItems((items) => items.filter((entry) => entry.id !== item.id))}>
@@ -509,7 +639,7 @@ function App() {
             <CheckCircle2 size={18} />
             <div>
               <strong>{item.title}</strong>
-              <span>{item.mode?.toUpperCase()} - {item.quality} - {item.date}</span>
+              <span>{modeLabel(item.mode)} - {item.quality} - {item.date}</span>
             </div>
           </div>
         ))}
@@ -531,9 +661,9 @@ function App() {
       </div>
       <div className="stats-grid">
         <StatCard label="Toplam indirme" value={stats?.total_count ?? history.length} />
-        <StatCard label="MP3" value={stats?.by_format?.mp3 ?? 0} />
+        <StatCard label="Video" value={['mp4', 'webm', 'mkv', 'mov', 'avi'].reduce((sum, item) => sum + (stats?.by_format?.[item] ?? 0), 0)} />
+        <StatCard label="Ses" value={['audio', 'mp3', 'm4a', 'opus', 'flac', 'wav', 'ogg'].reduce((sum, item) => sum + (stats?.by_format?.[item] ?? 0), 0)} />
         <StatCard label="MP4" value={stats?.by_format?.mp4 ?? 0} />
-        <StatCard label="M4A" value={stats?.by_format?.m4a ?? 0} />
       </div>
       <LogPanel log={log} />
     </section>
@@ -570,14 +700,15 @@ function App() {
           </div>
         </div>
         <div className="glass-card">
+          <label>Indirme sonrasi</label>
+          <label className="check-row setting-check">
+            <input type="checkbox" checked={autoOpenFolder} onChange={(e) => setAutoOpenFolder(e.target.checked)} />
+            Indirme tamamlandiginda klasoru otomatik ac
+          </label>
+        </div>
+        <div className="glass-card">
           <label>Varsayilan format</label>
-          <div className="segmented">
-            {['mp3', 'mp4', 'm4a'].map((item) => (
-              <button key={item} className={mode === item ? 'selected' : ''} onClick={() => changeMode(item)}>
-                {item.toUpperCase()}
-              </button>
-            ))}
-          </div>
+          <SoftSelect value={mode} options={formatOptions} onChange={changeMode} placeholder="Format sec" />
         </div>
       </div>
     </section>
@@ -650,7 +781,7 @@ function RecentDownloads({ history }) {
           <CheckCircle2 size={16} />
           <div>
             <strong>{item.title}</strong>
-            <span>{item.mode?.toUpperCase()} - {item.quality} - {item.date}</span>
+            <span>{formatLabels[item.mode] || item.mode?.toUpperCase()} - {item.quality} - {item.date}</span>
           </div>
         </div>
       ))}

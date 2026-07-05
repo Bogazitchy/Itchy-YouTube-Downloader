@@ -1,12 +1,13 @@
 import argparse
 import json
 import os
+import re
 import sys
 import time
+import urllib.request
+import zipfile
 from datetime import datetime
 from pathlib import Path
-
-import yt_dlp
 
 if hasattr(sys.stdout, "reconfigure"):
     sys.stdout.reconfigure(encoding="utf-8")
@@ -15,9 +16,27 @@ if hasattr(sys.stderr, "reconfigure"):
 
 ROOT_DIR = Path(sys.executable).parent if getattr(sys, "frozen", False) else Path(__file__).resolve().parents[1]
 APP_DIR = ROOT_DIR
+VENDOR_DIR = APP_DIR / "vendor"
+if VENDOR_DIR.exists():
+    sys.path.insert(0, str(VENDOR_DIR))
+
+import yt_dlp
+
 DEFAULT_DOWNLOAD_DIR = str(Path.home() / "Downloads")
 HISTORY_FILE = APP_DIR / "history.json"
 STATS_FILE = APP_DIR / "stats.json"
+PYPI_YTDLP_URL = "https://pypi.org/pypi/yt-dlp/json"
+
+VIDEO_FORMATS = {"mp4", "webm", "mkv", "mov", "avi"}
+AUDIO_FORMATS = {"audio", "mp3", "m4a", "opus", "flac", "wav", "ogg"}
+AUDIO_CODECS = {
+    "mp3": "mp3",
+    "m4a": "m4a",
+    "opus": "opus",
+    "flac": "flac",
+    "wav": "wav",
+    "ogg": "vorbis",
+}
 
 
 def get_ffmpeg_dir():
@@ -85,10 +104,10 @@ def platform_name(info):
 
 
 def build_format_list(info, mode):
-    if mode == "mp3":
+    if mode == "audio":
+        return [("En iyi ses  ORIJINAL", "best")]
+    if mode in AUDIO_FORMATS:
         return [("320k  EN YUKSEK", "320"), ("256k  YUKSEK", "256"), ("192k  ORTA", "192"), ("128k  DUSUK", "128")]
-    if mode == "m4a":
-        return [("256k  EN YUKSEK", "256"), ("192k  YUKSEK", "192"), ("128k  ORTA", "128")]
 
     formats = info.get("formats", [])
     video_formats = {}
@@ -162,7 +181,7 @@ def load_stats_file():
             return json.loads(STATS_FILE.read_text(encoding="utf-8"))
     except Exception:
         pass
-    return {"total_count": 0, "total_bytes": 0, "by_format": {"mp3": 0, "mp4": 0, "m4a": 0}}
+    return {"total_count": 0, "total_bytes": 0, "by_format": {}}
 
 
 def save_stats_file(stats):
@@ -237,7 +256,7 @@ def update_stats(mode, filesize=0):
     stats = load_stats_file()
     stats["total_count"] = stats.get("total_count", 0) + 1
     stats["total_bytes"] = stats.get("total_bytes", 0) + filesize
-    by_format = stats.setdefault("by_format", {"mp3": 0, "mp4": 0, "m4a": 0})
+    by_format = stats.setdefault("by_format", {})
     by_format[mode] = by_format.get(mode, 0) + 1
     save_stats_file(stats)
     return stats
@@ -278,13 +297,45 @@ def quality_height(label):
     return match.group(1) if match else ""
 
 
-def build_ydl_opts(mode, fmt_id, outdir, clip_start=None, clip_end=None, subtitle=False, sub_lang="tr", quality_label="", cookiefile=""):
+def version_tuple(value):
+    parts = re.findall(r"\d+", value or "")
+    return tuple(int(part) for part in parts[:4])
+
+
+def latest_yt_dlp_release():
+    with urllib.request.urlopen(PYPI_YTDLP_URL, timeout=12) as response:
+        data = json.loads(response.read().decode("utf-8"))
+    latest = data.get("info", {}).get("version", "")
+    wheel = next(
+        (
+            item.get("url")
+            for item in data.get("releases", {}).get(latest, [])
+            if item.get("packagetype") == "bdist_wheel" and str(item.get("filename", "")).endswith(".whl")
+        ),
+        "",
+    )
+    return latest, wheel
+
+
+def make_progress_hook(downloaded_files):
+    def hook(data):
+        if data.get("status") == "finished":
+            filename = data.get("filename") or data.get("info_dict", {}).get("_filename")
+            if filename:
+                downloaded_files.append(filename)
+        progress_hook(data)
+
+    return hook
+
+
+def build_ydl_opts(mode, fmt_id, outdir, clip_start=None, clip_end=None, subtitle=False, sub_lang="tr", quality_label="", cookiefile="", downloaded_files=None):
     outtmpl = os.path.join(outdir, "%(title)s.%(ext)s")
+    downloaded_files = downloaded_files if downloaded_files is not None else []
     base = {
         "quiet": True,
         "no_warnings": True,
         "outtmpl": outtmpl,
-        "progress_hooks": [progress_hook],
+        "progress_hooks": [make_progress_hook(downloaded_files)],
         "socket_timeout": 15,
         "retries": 3,
         "nocheckcertificate": True,
@@ -305,48 +356,55 @@ def build_ydl_opts(mode, fmt_id, outdir, clip_start=None, clip_end=None, subtitl
         base["subtitleslangs"] = [sub_lang, "en"]
         base["subtitlesformat"] = "srt"
 
-    if mode == "mp3":
+    if mode == "audio":
         opts = {
             **base,
             "format": "bestaudio/best",
-            "postprocessors": [
-                {"key": "FFmpegExtractAudio", "preferredcodec": "mp3", "preferredquality": fmt_id}
-            ],
         }
         if pp_args:
             opts["postprocessor_args"] = pp_args
         return opts
 
-    if mode == "m4a":
+    if mode in AUDIO_CODECS:
+        postprocessor = {"key": "FFmpegExtractAudio", "preferredcodec": AUDIO_CODECS[mode]}
+        if mode not in {"flac", "wav"}:
+            postprocessor["preferredquality"] = fmt_id
         opts = {
             **base,
-            "format": "bestaudio[ext=m4a]/bestaudio/best",
-            "postprocessors": [
-                {"key": "FFmpegExtractAudio", "preferredcodec": "m4a", "preferredquality": fmt_id}
-            ],
+            "format": "bestaudio/best",
+            "postprocessors": [postprocessor],
         }
         if pp_args:
             opts["postprocessor_args"] = pp_args
         return opts
 
+    target_format = mode if mode in VIDEO_FORMATS else "mp4"
     height = quality_height(quality_label)
     if fmt_id == "best":
-        fmt_str = "bestvideo*+bestaudio/best"
+        fmt_str = "bestvideo[ext=webm]+bestaudio[ext=webm]/bestvideo*+bestaudio/best" if target_format == "webm" else "bestvideo*+bestaudio/best"
     elif height:
-        fmt_str = (
-            f"{fmt_id}+bestaudio[ext=m4a]/{fmt_id}+bestaudio/"
-            f"bestvideo[height<={height}]+bestaudio/best[height<={height}]/best"
-        )
+        if target_format == "webm":
+            fmt_str = (
+                f"{fmt_id}+bestaudio[ext=webm]/{fmt_id}+bestaudio/"
+                f"bestvideo[height<={height}][ext=webm]+bestaudio[ext=webm]/"
+                f"bestvideo[height<={height}]+bestaudio/best[height<={height}]/best"
+            )
+        else:
+            fmt_str = (
+                f"{fmt_id}+bestaudio[ext=m4a]/{fmt_id}+bestaudio/"
+                f"bestvideo[height<={height}]+bestaudio/best[height<={height}]/best"
+            )
     else:
         fmt_str = f"{fmt_id}+bestaudio/{fmt_id}/bestvideo*+bestaudio/best"
-    merger = ["-c:v", "copy", "-c:a", "aac", "-b:a", "192k"]
+    audio_codec = "libopus" if target_format == "webm" else "aac"
+    merger = ["-c:v", "copy", "-c:a", audio_codec, "-b:a", "192k"]
     opts_pp = {"merger": merger, **pp_args} if pp_args else {"merger": merger}
     return {
         **base,
         "format": fmt_str,
-        "merge_output_format": "mp4",
+        "merge_output_format": target_format,
         "postprocessors": [
-            {"key": "FFmpegVideoConvertor", "preferedformat": "mp4"},
+            {"key": "FFmpegVideoConvertor", "preferedformat": target_format},
             {"key": "FFmpegMetadata"},
         ],
         "postprocessor_args": opts_pp,
@@ -412,6 +470,7 @@ def command_download(payload):
     if not fmt_id:
         raise RuntimeError("Uygun format bulunamadi.")
 
+    downloaded_files = []
     opts = build_ydl_opts(
         mode,
         fmt_id,
@@ -422,14 +481,16 @@ def command_download(payload):
         sub_lang=payload.get("subLang", "tr"),
         quality_label=selected_label,
         cookiefile=payload.get("cookiesPath", ""),
+        downloaded_files=downloaded_files,
     )
     emit("status", message=f"Indirme basladi: {mode.upper()} / {selected_label}")
     with yt_dlp.YoutubeDL(opts) as ydl:
         ydl.download([url])
 
+    filepath = next((item for item in reversed(downloaded_files) if os.path.exists(item)), "")
     record = add_history(info.get("title", ""), mode, selected_label, url)
     stats = update_stats(mode)
-    emit("done", message="Indirme tamamlandi", record=record, stats=stats)
+    emit("done", message="Indirme tamamlandi", record=record, stats=stats, outdir=outdir, filepath=filepath)
 
 
 def command_history(_payload):
@@ -440,11 +501,57 @@ def command_stats(_payload):
     emit("result", stats=load_stats_file())
 
 
+def command_check_updates(_payload):
+    current = yt_dlp.version.__version__
+    latest, _wheel = latest_yt_dlp_release()
+    update_available = bool(latest and version_tuple(latest) > version_tuple(current))
+    emit(
+        "result",
+        dependency="yt-dlp",
+        currentVersion=current,
+        latestVersion=latest,
+        updateAvailable=update_available,
+        vendorDir=str(VENDOR_DIR),
+    )
+
+
+def command_update_ytdlp(_payload):
+    current = yt_dlp.version.__version__
+    latest, wheel_url = latest_yt_dlp_release()
+    if not latest or not wheel_url:
+        raise RuntimeError("yt-dlp guncelleme dosyasi bulunamadi.")
+    if version_tuple(latest) <= version_tuple(current):
+        emit("result", updated=False, currentVersion=current, latestVersion=latest, message="yt-dlp zaten guncel.")
+        return
+
+    VENDOR_DIR.mkdir(parents=True, exist_ok=True)
+    wheel_path = VENDOR_DIR / "yt_dlp_latest.whl"
+    emit("status", message=f"yt-dlp indiriliyor: {latest}")
+    urllib.request.urlretrieve(wheel_url, wheel_path)
+    emit("status", message="yt-dlp guncellemesi kuruluyor")
+    with zipfile.ZipFile(wheel_path) as archive:
+        archive.extractall(VENDOR_DIR)
+    try:
+        wheel_path.unlink()
+    except OSError:
+        pass
+    emit(
+        "result",
+        updated=True,
+        currentVersion=current,
+        latestVersion=latest,
+        message="yt-dlp guncellendi. Yeni indirmelerde kullanilacak.",
+        vendorDir=str(VENDOR_DIR),
+    )
+
+
 COMMANDS = {
     "analyze": command_analyze,
     "download": command_download,
     "history": command_history,
     "stats": command_stats,
+    "check_updates": command_check_updates,
+    "update_ytdlp": command_update_ytdlp,
 }
 
 
