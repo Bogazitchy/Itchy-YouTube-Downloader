@@ -105,6 +105,7 @@ ipcMain.handle('worker:run', async (event, command, payload) => {
 
     let lastResult = null;
     let stderr = '';
+    let workerError = '';
 
     const rl = readline.createInterface({ input: child.stdout });
     rl.on('line', (line) => {
@@ -113,6 +114,9 @@ ipcMain.handle('worker:run', async (event, command, payload) => {
         const message = JSON.parse(line);
         if (message.event === 'result' || message.event === 'done') {
           lastResult = message;
+        }
+        if (message.event === 'error') {
+          workerError = message.message || JSON.stringify(message);
         }
         event.sender.send('worker:event', message);
       } catch {
@@ -129,7 +133,9 @@ ipcMain.handle('worker:run', async (event, command, payload) => {
       if (code === 0) {
         resolve(lastResult || { event: 'result' });
       } else {
-        reject(new Error(stderr.trim() || `Worker exited with code ${code}`));
+        const detail = workerError || stderr.trim() || `Worker exited with code ${code}`;
+        log(`worker failed command=${command} code=${code} detail=${detail.slice(0, 1000)}`);
+        reject(new Error(detail));
       }
     });
   });

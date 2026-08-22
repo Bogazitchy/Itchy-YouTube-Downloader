@@ -8,7 +8,7 @@ Modern Windows masaustu icin hazirlanmis, cok platformlu video ve ses indirme ar
 
 YouTube, X/Twitter, Instagram, TikTok, Vimeo ve yt-dlp tarafindan desteklenen pek cok platformdan medya analiz edin, kalite secin, kuyruga alin ve tek tikla indirin.
 
-[![Version](https://img.shields.io/badge/version-2.0.0-00a870?style=for-the-badge)](https://github.com/Bogazitchy/Itchy-YouTube-Downloader/releases/tag/v2.0.0)
+[![Version](https://img.shields.io/badge/version-2.0.1-00a870?style=for-the-badge)](https://github.com/Bogazitchy/Itchy-YouTube-Downloader/releases/tag/v2.0.1)
 [![Windows](https://img.shields.io/badge/Windows-Setup-0078D4?style=for-the-badge&logo=windows11&logoColor=white)](https://github.com/Bogazitchy/Itchy-YouTube-Downloader/releases)
 [![Electron](https://img.shields.io/badge/Electron-39-47848F?style=for-the-badge&logo=electron&logoColor=white)](modern_app)
 [![React](https://img.shields.io/badge/React-19-20232A?style=for-the-badge&logo=react&logoColor=61DAFB)](modern_app/src)
@@ -101,7 +101,7 @@ Paketli uygulamada da guncelleme calisir. Yeni yt-dlp surumu uygulamanin `vendor
 ### Windows Setup
 
 1. [Releases](https://github.com/Bogazitchy/Itchy-YouTube-Downloader/releases/latest) sayfasini acin.
-2. `Itchy Video Downloader Setup 2.0.0.exe` dosyasini indirin.
+2. `Itchy Video Downloader Setup 2.0.1.exe` dosyasini indirin.
 3. Setup dosyasini calistirin.
 4. Baslat Menusu veya masaustu kisayolundan ITCHY'yi acin.
 
@@ -183,22 +183,19 @@ npm run package
 Olusan dosya:
 
 ```text
-dist-modern/Itchy Video Downloader Setup 2.0.0.exe
+dist-modern/Itchy Video Downloader Setup 2.0.1.exe
 ```
 
-## v2.0.0
+## v2.0.1
 
-- Electron + React modern masaustu arayuzu
-- Inno Setup ile calisan Windows installer
-- 12 cikti formati: MP4, WEBM, MKV, MOV, AVI, Ses Genel, MP3, M4A, OPUS, FLAC, WAV, OGG
-- Acilista yt-dlp guncelleme kontrolu
-- Tek tikla yt-dlp guncelleme
-- Bildirim, ses ve otomatik klasor acma
-- Kuyruk, gecmis, istatistik ve ayarlar sayfalari
-- Yedekli thumbnail yukleme
-- Cookies dosyasi destegi
+- `Error invoking remote method 'worker:run'` hatasi icin IPC hata aktarimi duzeltildi
+- Worker hatalari artik arayuzde gercek mesajiyla gorunur
+- yt-dlp `vendor` guncellemeleri kullanici veri klasorune tasindi
+- Bozuk veya yarim kalmis yt-dlp guncellemesinde paketli yt-dlp'ye geri donme eklendi
+- yt-dlp guncelleme islemi atomik hale getirildi
+- 12 cikti formati ve v2.0 ozellikleri korunur
 
-Detaylar: [RELEASE_NOTES_v2.0.0.md](RELEASE_NOTES_v2.0.0.md)
+Detaylar: [RELEASE_NOTES_v2.0.1.md](RELEASE_NOTES_v2.0.1.md)
 
 ## Yasal Kullanim
 

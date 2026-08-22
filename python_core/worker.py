@@ -1,8 +1,11 @@
 import argparse
+import importlib
 import json
 import os
 import re
+import shutil
 import sys
+import tempfile
 import time
 import urllib.request
 import zipfile
@@ -15,12 +18,30 @@ if hasattr(sys.stderr, "reconfigure"):
     sys.stderr.reconfigure(encoding="utf-8")
 
 ROOT_DIR = Path(sys.executable).parent if getattr(sys, "frozen", False) else Path(__file__).resolve().parents[1]
-APP_DIR = ROOT_DIR
+APP_DIR = Path(os.getenv("LOCALAPPDATA") or Path.home()) / "Itchy Video Downloader" if getattr(sys, "frozen", False) else ROOT_DIR
+APP_DIR.mkdir(parents=True, exist_ok=True)
 VENDOR_DIR = APP_DIR / "vendor"
-if VENDOR_DIR.exists():
-    sys.path.insert(0, str(VENDOR_DIR))
 
-import yt_dlp
+
+def import_yt_dlp():
+    if VENDOR_DIR.exists():
+        sys.path.insert(0, str(VENDOR_DIR))
+        try:
+            return importlib.import_module("yt_dlp")
+        except Exception:
+            try:
+                sys.path.remove(str(VENDOR_DIR))
+            except ValueError:
+                pass
+            for name in list(sys.modules):
+                if name == "yt_dlp" or name.startswith("yt_dlp."):
+                    sys.modules.pop(name, None)
+    import yt_dlp as bundled_yt_dlp
+
+    return bundled_yt_dlp
+
+
+yt_dlp = import_yt_dlp()
 
 DEFAULT_DOWNLOAD_DIR = str(Path.home() / "Downloads")
 HISTORY_FILE = APP_DIR / "history.json"
@@ -524,17 +545,30 @@ def command_update_ytdlp(_payload):
         emit("result", updated=False, currentVersion=current, latestVersion=latest, message="yt-dlp zaten guncel.")
         return
 
-    VENDOR_DIR.mkdir(parents=True, exist_ok=True)
-    wheel_path = VENDOR_DIR / "yt_dlp_latest.whl"
     emit("status", message=f"yt-dlp indiriliyor: {latest}")
-    urllib.request.urlretrieve(wheel_url, wheel_path)
-    emit("status", message="yt-dlp guncellemesi kuruluyor")
-    with zipfile.ZipFile(wheel_path) as archive:
-        archive.extractall(VENDOR_DIR)
-    try:
-        wheel_path.unlink()
-    except OSError:
-        pass
+    APP_DIR.mkdir(parents=True, exist_ok=True)
+    with tempfile.TemporaryDirectory(prefix="itchy-ytdlp-", dir=str(APP_DIR)) as temp_dir:
+        temp_path = Path(temp_dir)
+        wheel_path = temp_path / "yt_dlp_latest.whl"
+        urllib.request.urlretrieve(wheel_url, wheel_path)
+        emit("status", message="yt-dlp guncellemesi kuruluyor")
+        extract_dir = temp_path / "extract"
+        extract_dir.mkdir()
+        with zipfile.ZipFile(wheel_path) as archive:
+            archive.extractall(extract_dir)
+        staging_dir = temp_path / "vendor"
+        staging_dir.mkdir()
+        for item in extract_dir.iterdir():
+            shutil.move(str(item), str(staging_dir / item.name))
+
+        backup_dir = APP_DIR / "vendor.previous"
+        if backup_dir.exists():
+            shutil.rmtree(backup_dir, ignore_errors=True)
+        if VENDOR_DIR.exists():
+            VENDOR_DIR.replace(backup_dir)
+        staging_dir.replace(VENDOR_DIR)
+        if backup_dir.exists():
+            shutil.rmtree(backup_dir, ignore_errors=True)
     emit(
         "result",
         updated=True,
