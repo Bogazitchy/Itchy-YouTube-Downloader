@@ -1,216 +1,123 @@
 <div align="center">
 
-<img src="modern_app/src/assets/itchy-logo.png" alt="ITCHY Video Downloader" width="560">
+<img src="modern_app/src/assets/itchy-logo.png" alt="ITCHY Downloader" width="480">
 
 # ITCHY Video Downloader
 
-Modern Windows masaustu icin hazirlanmis, cok platformlu video ve ses indirme araci.
+**Linkten dosyaya. Windows için video ve ses indirme uygulaması.**
 
-YouTube, X/Twitter, Instagram, TikTok, Vimeo ve yt-dlp tarafindan desteklenen pek cok platformdan medya analiz edin, kalite secin, kuyruga alin ve tek tikla indirin.
+[![Sürüm](https://img.shields.io/badge/sürüm-2.1.0-087b55?style=for-the-badge)](https://github.com/Bogazitchy/Itchy-YouTube-Downloader/releases/tag/v2.1.0)
+[![Windows](https://img.shields.io/badge/Windows-10%20%2F%2011-0078D4?style=for-the-badge)](https://github.com/Bogazitchy/Itchy-YouTube-Downloader/releases/latest)
+[![React](https://img.shields.io/badge/React-19-20232A?style=for-the-badge&logo=react)](modern_app/src)
+[![Electron](https://img.shields.io/badge/Electron-39-47848F?style=for-the-badge&logo=electron)](modern_app/electron)
 
-[![Version](https://img.shields.io/badge/version-2.0.1-00a870?style=for-the-badge)](https://github.com/Bogazitchy/Itchy-YouTube-Downloader/releases/tag/v2.0.1)
-[![Windows](https://img.shields.io/badge/Windows-Setup-0078D4?style=for-the-badge&logo=windows11&logoColor=white)](https://github.com/Bogazitchy/Itchy-YouTube-Downloader/releases)
-[![Electron](https://img.shields.io/badge/Electron-39-47848F?style=for-the-badge&logo=electron&logoColor=white)](modern_app)
-[![React](https://img.shields.io/badge/React-19-20232A?style=for-the-badge&logo=react&logoColor=61DAFB)](modern_app/src)
-[![yt-dlp](https://img.shields.io/badge/yt--dlp-auto_update-00a870?style=for-the-badge)](python_core/worker.py)
-
-[Indir](https://github.com/Bogazitchy/Itchy-YouTube-Downloader/releases/latest) · [Ozellikler](#ozellikler) · [Formatlar](#formatlar) · [Kurulum](#kurulum) · [Gelistirme](#gelistirme)
+[**Windows için indir**](https://github.com/Bogazitchy/Itchy-YouTube-Downloader/releases/latest) · [Yenilikler](RELEASE_NOTES_v2.1.0.md) · [Hata bildir](https://github.com/Bogazitchy/Itchy-YouTube-Downloader/issues)
 
 </div>
 
 ---
 
-## Uygulama
+## Uygulamaya Bakış
 
-<p align="center">
-  <img src="docs/images/itchy-showcase.gif" alt="ITCHY Video Downloader tanitim GIF" width="100%">
-</p>
+<img src="docs/images/itchy-showcase.gif" alt="ITCHY 2.1.0: indirme, kuyruk ve ayarlar ekranları" width="100%">
 
-<table>
-  <tr>
-    <td width="50%">
-      <img src="docs/images/app-dark.png" alt="Dark tema ana indirme paneli">
-    </td>
-    <td width="50%">
-      <img src="docs/images/app-light-settings.png" alt="Light tema ve ayarlar">
-    </td>
-  </tr>
-  <tr>
-    <td align="center"><b>Modern indirme paneli</b></td>
-    <td align="center"><b>Light tema ve ayarlar</b></td>
-  </tr>
-  <tr>
-    <td width="50%">
-      <img src="docs/images/app-queue.png" alt="Kuyruk ekrani">
-    </td>
-    <td width="50%">
-      <img src="docs/images/format-menu.png" alt="Desteklenen format menusu">
-    </td>
-  </tr>
-  <tr>
-    <td align="center"><b>Kuyruk yonetimi</b></td>
-    <td align="center"><b>Geniş format secimi</b></td>
-  </tr>
-</table>
+| İndir ve önizle | Açık tema ve ayarlar |
+|:---:|:---:|
+| ![Koyu tema](docs/images/app-dark.png) | ![Açık tema](docs/images/app-light-settings.png) |
+| **Yönetilebilir kuyruk** | **Format seçimi** |
+| ![Kuyruk](docs/images/app-queue.png) | ![Formatlar](docs/images/format-menu.png) |
 
-## Ozellikler
+Görseller paketli v2.1.0 uygulamasından alınmıştır; önizlemede yerel test videosu kullanılır.
 
-| Alan | Ozellik |
+## v2.1.0 ile Gelenler
+
+| Alan | Yeni davranış |
 |---|---|
-| Platform | YouTube, X/Twitter, Instagram, TikTok, Vimeo ve yt-dlp destekli siteler |
-| Format | MP4, WEBM, MKV, MOV, AVI, MP3, M4A, OPUS, FLAC, WAV, OGG |
-| Kalite | Videoya gore dinamik cozunurluk, ses icin bitrate secimi |
-| Kuyruk | Birden fazla linki siraya alip arka arkaya indirme |
-| Onizleme | Baslik, kanal, sure, izlenme, tahmini boyut ve thumbnail |
-| Klip | Baslangic ve bitis zamaniyla kisa bolum indirme |
-| Altyazi | Desteklenen videolarda altyazi ve dil secimi |
-| Bildirim | Basarili indirme ve hata durumunda Windows bildirimi |
-| Ses | Buton tiklama, basari ve hata sesleri |
-| Klasor | Indirme bitince dosya konumunu otomatik acma, ayarlardan kapatma |
-| Guncelleme | Acilista yt-dlp surum kontrolu ve tek tikla guncelleme |
-| Tema | Dark ve light mod, logo ile uyumlu glass arayuz |
+| Kuyruk | Başarısız öğeden sonra devam eder; tamamlananları tekrar indirmez. Başarısız ve iptal edilen öğeler yeniden denenebilir. |
+| İptal | İndirme, analiz ve dönüşüm işlemini durdurur. Çalışan öğeyi iptal etmek ve bekleyen öğeyi listeden kaldırmak ayrı işlemlerdir. |
+| Kalıcılık | Tema, format, kalite, klasör, cookies yolu ve kuyruk saklanır. Uygulama açıldığında yarım kalan işler beklemeye alınır; devam için Kuyruğu başlat seçilir. |
+| Çoklu link | Birden fazla satır yapıştırılır; yinelenen ve geçersiz link sayıları gösterilir. |
+| Geçmiş | Arama, video/ses filtresi, dosyayı açma, klasörde gösterme, link kopyalama ve tekrar indirme. Sayaçlar aynı sayfadadır. |
+| Oynatma listesi | Listeyi getir, videoları seç ve kuyruğa ekle. Kaynak süre sağlıyorsa yaklaşık boyutlar gösterilir. |
+| Altyazı | Videonun mevcut dilleri listelenir; hazırlanmış ve otomatik altyazılar ayrı seçilir. |
+| Klip | Başlangıç/bitiş doğrulaması, bölüm süresi ve tam videodan ayrı dosya adı. |
+| İlerleme | Yüzde, kaynak sağladığında hız/kalan süre ve dönüştürme aşaması. |
+| Güncellemeler | Açılışta yt-dlp ve ITCHY sürümü kontrol edilir. Motor uygulamada güncellenir; ITCHY güncellemesi release sayfasından indirilir. |
 
-## Formatlar
+## Daha Sade Bir Masaüstü
 
-| Kategori | Desteklenen ciktilar | Not |
+Antrasit zemin ve yeşil vurgu korunur. Daraltılmış menü, tek önizleme/özet kartı ve kapalı başlayan işlem ayrıntıları ana ekranı sadeleştirir. Hedef klasör indirmeden önce görünür; klasör ve cookies dosyası Windows seçme penceresiyle seçilebilir.
+
+**Koyu / Açık / Sistem** temaları, klavye odağı, yön tuşlarıyla kullanılan açılır menüler ve Escape desteği bulunur. Dar pencerelerde önizleme alt satıra geçer.
+
+Düğme sesleri ve indirme sonrası otomatik klasör açma varsayılan kapalıdır. Başarı/hata sesleri ayarlardan kapatılabilir; indirme sonucu Windows bildirimiyle iletilir.
+
+## Formatlar ve Kalite
+
+| Tür | Çıktılar | Ayrıntı |
 |---|---|---|
-| Video | MP4, WEBM, MKV, MOV, AVI | FFmpeg ile hedef container'a donusturulur |
-| Ses genel | Ses (Genel) | Platformun sundugu en iyi ses akisini alir |
-| Ses donusturme | MP3, M4A, OPUS, FLAC, WAV, OGG | FFmpeg audio extractor ile uretilir |
+| Video | MP4, MKV, WEBM | Videoda bulunan çözünürlükler; seçilen çözünürlük üst sınır olarak uygulanır. |
+| Diğer video | MOV, AVI | Gelişmiş formatlar altında, FFmpeg dönüşümüyle. |
+| Ses | MP3, M4A, OPUS, OGG | Bitrate seçimi. OPUS/OGG dönüşümünde yüksek bitrate uyumluluğu için stereo çıkış. |
+| Kayıpsız çıktı | FLAC, WAV | Etkisiz bitrate menüsü yoktur. Kayıplı bir kaynağı kayıpsıza dönüştürmek kaybolmuş ayrıntıyı geri getirmez. |
+| Orijinal ses | Kaynağın uygun ses biçimi | Ses akışı alınır; yalnızca birleşik video varsa ses ayrıştırılır. |
 
-Kalite listesi link analizinden sonra olusur. Uygulama, videonun gercek formatlarini okur ve secilen cikti tipine gore uygun kalite listesini sunar.
+Hızlı profiller: **MP3 Ses**, **MP4 720p**, **Uyumlu MP4 (H.264/AAC)** ve **Kaynağın en iyisi (MKV)**. Uyumlu profil için gerekli codec kaynakta bulunmazsa açık hata gösterilir; farklı profil seçilebilir. Dönüşüm süresi, kaynak codec ve bilgisayar gücüne bağlıdır.
 
-## Otomatik yt-dlp Kontrolu
+Tahmini boyut, mevcut format boyutu veya süre/bitrate üzerinden hesaplanır. Dönüşüm, klip ve değişken bitrate nedeniyle son dosya boyutu farklı olabilir. Kaynağın sağlamadığı bilgi **Bilinmiyor** olarak gösterilir.
 
-ITCHY acildiginda arka planda yt-dlp surumunu kontrol eder.
+## Desteklenen Kaynaklar
 
-```mermaid
-flowchart LR
-    APP["Uygulama acilir"] --> CHECK["yt-dlp surumu kontrol edilir"]
-    CHECK -->|Guncel| READY["Kullanima hazir"]
-    CHECK -->|Yeni surum var| CARD["Ufak guncelleme karti"]
-    CARD --> BTN["Guncelle butonu"]
-    BTN --> VENDOR["Yeni yt-dlp vendor klasorune kurulur"]
-    VENDOR --> READY
-```
+YouTube, X/Twitter, Instagram, TikTok, Vimeo ve [yt-dlp'nin desteklediği diğer kaynaklar](https://github.com/yt-dlp/yt-dlp/blob/master/supportedsites.md). Doğrudan medya bağlantıları da desteklenir.
 
-Paketli uygulamada da guncelleme calisir. Yeni yt-dlp surumu uygulamanin `vendor` klasorune kurulur ve sonraki indirmelerde otomatik kullanilir.
+Destek, sitenin erişim koşullarına ve güncel yt-dlp çıkarıcısına bağlıdır. Özel içerik veya oturum isteyen siteler için kendi cookies dosyanız gerekebilir. DRM korumalı içerik desteklenmez. Yalnızca indirme hakkınız olan içerikleri indirin.
 
 ## Kurulum
 
-### Windows Setup
+1. [Son sürümü](https://github.com/Bogazitchy/Itchy-YouTube-Downloader/releases/latest) açın.
+2. `Itchy.Video.Downloader.Setup.2.1.0.exe` dosyasını indirin ve çalıştırın.
+3. Kurulumdan sonra ITCHY Video Downloader'ı açın.
 
-1. [Releases](https://github.com/Bogazitchy/Itchy-YouTube-Downloader/releases/latest) sayfasini acin.
-2. `Itchy Video Downloader Setup 2.0.1.exe` dosyasini indirin.
-3. Setup dosyasini calistirin.
-4. Baslat Menusu veya masaustu kisayolundan ITCHY'yi acin.
+Windows 10/11 x64 içindir. Python veya Node.js kurmanız, terminal ya da tarayıcı açmanız gerekmez. Electron arayüzü, Python motoru ve FFmpeg kurulum paketindedir. Çevrimiçi analiz/indirme ve güncelleme kontrolü için internet gerekir. Kurulum kullanıcı hesabına yapılır; yönetici izni istemez.
 
-> Python, yt-dlp worker ve FFmpeg kurulum paketine dahildir. Normal kullanim icin ayrica Node.js, Python veya FFmpeg kurmaniz gerekmez.
+## Veriler ve Gizlilik
 
-## Kullanim
+- Tercihler ve kuyruk Electron kullanıcı veri klasöründeki `preferences.json` dosyasına yazılır.
+- Paketli motorun geçmişi, sayaçları ve yt-dlp güncellemeleri `%LOCALAPPDATA%\Itchy Video Downloader` altında tutulur.
+- Cookies dosyasının içeriği tercihlere kopyalanmaz; yalnızca yolu saklanır.
+- Dosya adına video kimliği eklenir. Geçmiş, dönüşüm sonrası gerçek çıktı yolunu saklar. Eski kayıtlarda yol bulunmadığı için dosya açma düğmeleri pasiftir.
+- HTTPS sertifika doğrulaması açıktır. Açılışta sürüm kontrolü için PyPI ve GitHub'a bağlanılır.
 
-1. Video veya medya linkini yapistirin.
-2. **Analiz Et** butonuna basin.
-3. Format listesinden cikti tipini secin.
-4. Kaliteyi belirleyin.
-5. Gerekirse detayli seceneklerden altyazi, klip kesme, cookies veya kayit klasorunu ayarlayin.
-6. **Indir** butonuna basin.
-
-### Cookies Gerektiren Linkler
-
-Bazi Instagram, X/Twitter veya ozel icerikler oturum bilgisi isteyebilir. Netscape formatindaki `cookies.txt` dosyasinin yolunu **Ayarlar > Cookies dosyasi** alanina yazabilirsiniz.
-
-> Cookies dosyaniz hesap oturumu tasiyabilir. Kimseyle paylasmayin ve repoya eklemeyin.
-
-## Mimari
-
-```mermaid
-flowchart LR
-    UI["Electron + React UI"]
-    IPC["Electron IPC"]
-    WORKER["Python Worker"]
-    YTDLP["yt-dlp"]
-    FFMPEG["FFmpeg"]
-    VENDOR["vendor yt-dlp"]
-    SITE["Medya platformu"]
-    FILE["Indirilen dosya"]
-
-    UI --> IPC --> WORKER
-    WORKER --> YTDLP --> SITE
-    WORKER --> VENDOR
-    WORKER --> FFMPEG --> FILE
-    WORKER --> IPC --> UI
-```
-
-```text
-modern_app/
-  electron/        Electron ana sureci ve IPC
-  src/             React arayuzu
-  package.json     Build ve paketleme komutlari
-
-python_core/
-  worker.py        Analiz, indirme, format, guncelleme ve istatistik motoru
-
-setup.iss          Inno Setup installer scripti
-dist-modern/       Uretilen Windows setup ciktilari
-```
-
-## Gelistirme
-
-### Modern arayuzu calistirma
+## Geliştirme ve Test
 
 ```powershell
+pip install -r requirements.txt
 cd modern_app
-npm install
+npm ci
 npm run desktop
 ```
 
-### Worker kontrolu
+Paketleme için Windows, Python/PyInstaller, Node.js ve Inno Setup 6 gerekir. `ffmpeg.exe`, `ffprobe.exe` ve `ffplay.exe` proje kökünde bulunmalıdır; büyük ikililer Git'e eklenmez.
 
 ```powershell
-python -m py_compile python_core/worker.py
-python python_core/worker.py check_updates --payload "{}"
-python python_core/worker.py stats --payload "{}"
-```
+# Proje kökünden motor testleri; yerel HTTP videosu ve gerçek FFmpeg kullanır
+python -m unittest discover -s python_core -p test_worker.py -v
 
-### Windows setup olusturma
-
-```powershell
 cd modern_app
+npm test
 npm run package
+node tests/packaged-smoke.cjs
 ```
 
-Olusan dosya:
+Arayüz testleri Microsoft Edge ile çalışır. Paketli uygulama testi geçici profil kullanır. `npm run package` çıktısı `dist-modern/Itchy Video Downloader Setup 2.1.0.exe` dosyasıdır.
 
-```text
-dist-modern/Itchy Video Downloader Setup 2.0.1.exe
-```
+| Katman | Konum |
+|---|---|
+| Uygulama akışı ve görev yönetimi | `modern_app/src/main.jsx` |
+| Sayfalar / ortak kontroller | `modern_app/src/pages.jsx`, `components.jsx` |
+| Model ve doğrulama | `modern_app/src/model.js` |
+| IPC, Windows işlemleri, süreç yönetimi | `modern_app/electron/` |
+| Analiz, indirme, FFmpeg, motor güncelleme | `python_core/worker.py` |
+| Kurulum | `setup.iss` |
 
-## v2.0.1
-
-- `Error invoking remote method 'worker:run'` hatasi icin IPC hata aktarimi duzeltildi
-- Worker hatalari artik arayuzde gercek mesajiyla gorunur
-- yt-dlp `vendor` guncellemeleri kullanici veri klasorune tasindi
-- Bozuk veya yarim kalmis yt-dlp guncellemesinde paketli yt-dlp'ye geri donme eklendi
-- yt-dlp guncelleme islemi atomik hale getirildi
-- 12 cikti formati ve v2.0 ozellikleri korunur
-
-Detaylar: [RELEASE_NOTES_v2.0.1.md](RELEASE_NOTES_v2.0.1.md)
-
-## Yasal Kullanim
-
-Bu proje yalnizca indirme izniniz bulunan, size ait olan veya acik lisansla sunulan icerikler icin kullanilmalidir. Platformlarin kullanim kosullarina ve yerel telif hakki mevzuatina uymak kullanicinin sorumlulugundadir.
-
-## Lisans
-
-MIT
-
----
-
-<div align="center">
-
-**ITCHY Video Downloader** · Bogazitchy
-
-[Basa don](#itchy-video-downloader)
-
-</div>
+Testler yerel örnek medya ve kontrollü arayüz senaryolarını kapsar; tüm sosyal platformların her oturum/erişim durumu için garanti değildir. Ayrıntılar [sürüm notlarında](RELEASE_NOTES_v2.1.0.md).

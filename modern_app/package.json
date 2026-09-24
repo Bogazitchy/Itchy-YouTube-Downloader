@@ -1,6 +1,6 @@
 {
   "name": "itchy-modern-desktop",
-  "version": "2.0.1",
+  "version": "2.1.0",
   "private": true,
   "description": "Modern desktop shell for ITCHY Video Downloader",
   "main": "electron/main.cjs",
@@ -9,23 +9,26 @@
     "desktop": "concurrently -k \"npm run dev\" \"wait-on http://127.0.0.1:5173 && electron .\"",
     "worker:build": "pyinstaller --onefile --name itchy-worker ../python_core/worker.py --distpath ../python_core/dist --workpath ../build/worker --specpath ../python_core --noconfirm",
     "build": "vite build",
+    "test": "playwright test",
     "package": "npm run package:dir && \"C:\\Program Files (x86)\\Inno Setup 6\\ISCC.exe\" ..\\setup.iss",
     "package:nsis": "npm run worker:build && npm run build && electron-builder --win nsis",
     "package:dir": "npm run worker:build && npm run build && electron-builder --win --dir"
   },
   "dependencies": {
+    "lucide-react": "^0.556.0",
     "react": "^19.2.0",
-    "react-dom": "^19.2.0",
-    "lucide-react": "^0.556.0"
+    "react-dom": "^19.2.0"
   },
   "devDependencies": {
+    "@playwright/test": "^1.63.0",
     "@vitejs/plugin-react": "^5.1.1",
-    "vite": "^7.2.4",
-    "typescript": "^5.9.3",
-    "electron": "^39.2.7",
     "concurrently": "^9.2.1",
-    "wait-on": "^9.0.3",
-    "electron-builder": "^26.0.12"
+    "electron": "^39.2.7",
+    "electron-builder": "^26.0.12",
+    "prettier": "^3.9.9",
+    "typescript": "^5.9.3",
+    "vite": "^7.2.4",
+    "wait-on": "^9.0.3"
   },
   "build": {
     "appId": "com.bogazitchy.itchy",
@@ -42,7 +45,10 @@
     "extraResources": [
       {
         "from": "../python_core",
-        "to": "python_core"
+        "to": "python_core",
+        "filter": [
+          "worker.py"
+        ]
       },
       {
         "from": "../itchy.py",

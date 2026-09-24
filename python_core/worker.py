@@ -109,7 +109,7 @@ def get_video_info(url, cookiefile=""):
         "skip_download": True,
         "socket_timeout": 15,
         "retries": 2,
-        "nocheckcertificate": True,
+        "noplaylist": True,
     }
     opts = with_cookiefile(opts, cookiefile)
     with yt_dlp.YoutubeDL(opts) as ydl:
@@ -125,6 +125,8 @@ def platform_name(info):
 
 
 def build_format_list(info, mode):
+    if mode in {"flac", "wav"}:
+        return [("Kayıpsız (kaynak kalitesi)", "best")]
     if mode == "audio":
         return [("En iyi ses  ORIJINAL", "best")]
     if mode in AUDIO_FORMATS:
@@ -163,7 +165,7 @@ def build_format_list(info, mode):
         if height and height not in standard and format_id and vcodec != "none":
             results.append((f"{height}p  OZEL", format_id))
     if results:
-        return results
+        return sorted(dict(results).items(), key=lambda item: int(quality_height(item[0]) or 0), reverse=True)
 
     for item in formats:
         format_id = item.get("format_id", "")
@@ -190,10 +192,9 @@ def load_history():
 
 
 def save_history(records):
-    try:
-        HISTORY_FILE.write_text(json.dumps(records, ensure_ascii=False, indent=2), encoding="utf-8")
-    except Exception:
-        pass
+    temporary = HISTORY_FILE.with_suffix('.tmp')
+    temporary.write_text(json.dumps(records, ensure_ascii=False, indent=2), encoding="utf-8")
+    temporary.replace(HISTORY_FILE)
 
 
 def load_stats_file():
@@ -238,20 +239,17 @@ def parse_time(value):
     value = (value or "").strip()
     if not value:
         return None
-    parts = value.split(":")
-    try:
-        if len(parts) == 3:
-            return int(parts[0]) * 3600 + int(parts[1]) * 60 + int(parts[2])
-        if len(parts) == 2:
-            return int(parts[0]) * 60 + int(parts[1])
-        return int(parts[0])
-    except ValueError:
-        return None
+    if not re.fullmatch(r"\d+(?::[0-5]\d){0,2}", value):
+        raise ValueError("Geçersiz zaman. Saniye veya SS:DD:SS girin.")
+    total = 0
+    for part in value.split(":"):
+        total = total * 60 + int(part)
+    return total
 
 
-def estimate_size(label, mode, duration):
+def estimate_bytes(label, mode, duration):
     if not duration:
-        return ""
+        return None
     bitrate_map = {
         "320k": 320,
         "256k": 256,
@@ -268,9 +266,13 @@ def estimate_size(label, mode, duration):
     }
     bitrate = next((v for k, v in bitrate_map.items() if k in label), None)
     if bitrate is None:
-        return ""
-    size = int((bitrate * 1000 / 8) * duration)
-    return fmt_bytes(size)
+        return None
+    return int((bitrate * 1000 / 8) * duration)
+
+
+def estimate_size(label, mode, duration):
+    size = estimate_bytes(label, mode, duration)
+    return fmt_bytes(size) if size else ""
 
 
 def update_stats(mode, filesize=0):
@@ -283,13 +285,15 @@ def update_stats(mode, filesize=0):
     return stats
 
 
-def add_history(title, mode, quality, url):
+def add_history(title, mode, quality, url, filepath="", filesize=0):
     records = load_history()
     record = {
         "title": title,
         "mode": mode,
         "quality": quality,
         "url": url,
+        "filepath": filepath,
+        "filesize": filesize,
         "date": datetime.now().strftime("%d.%m.%Y %H:%M"),
     }
     records.append(record)
@@ -301,6 +305,12 @@ def choose_format(formats, preferred_label):
     if not formats:
         return "", ""
     if preferred_label:
+        ceiling = quality_height(preferred_label)
+        if ceiling:
+            candidates = [item for item in formats if quality_height(item[0]) and int(quality_height(item[0])) <= int(ceiling)]
+            if not candidates:
+                raise ValueError("İstenen çözünürlük veya altında bir video bulunamadı.")
+            return max(candidates, key=lambda item: int(quality_height(item[0])))
         exact = next((item for item in formats if item[0] == preferred_label), None)
         if exact:
             return exact
@@ -349,8 +359,10 @@ def make_progress_hook(downloaded_files):
     return hook
 
 
-def build_ydl_opts(mode, fmt_id, outdir, clip_start=None, clip_end=None, subtitle=False, sub_lang="tr", quality_label="", cookiefile="", downloaded_files=None):
-    outtmpl = os.path.join(outdir, "%(title)s.%(ext)s")
+def build_ydl_opts(mode, fmt_id, outdir, clip_start=None, clip_end=None, subtitle=False, sub_lang="tr", quality_label="", cookiefile="", downloaded_files=None, compatible=False, sub_auto=False):
+    outtmpl = os.path.join(outdir, "%(title).160s [%(id)s].%(ext)s")
+    if clip_start is not None or clip_end is not None:
+        outtmpl = os.path.join(outdir, f"%(title).160s [%(id)s] [{clip_start or 0}-{clip_end if clip_end is not None else 'end'}].%(ext)s")
     downloaded_files = downloaded_files if downloaded_files is not None else []
     base = {
         "quiet": True,
@@ -359,7 +371,9 @@ def build_ydl_opts(mode, fmt_id, outdir, clip_start=None, clip_end=None, subtitl
         "progress_hooks": [make_progress_hook(downloaded_files)],
         "socket_timeout": 15,
         "retries": 3,
-        "nocheckcertificate": True,
+        "noplaylist": True,
+        "post_hooks": [lambda filename: downloaded_files.append(filename)],
+        "postprocessor_hooks": [lambda data: emit("progress", progress=0.99, percent="99%", status="Dönüştürülüyor")],
     }
     if FFMPEG_DIR:
         base["ffmpeg_location"] = FFMPEG_DIR
@@ -367,20 +381,20 @@ def build_ydl_opts(mode, fmt_id, outdir, clip_start=None, clip_end=None, subtitl
 
     pp_args = {}
     if clip_start is not None or clip_end is not None:
-        start_args = ["-ss", str(clip_start)] if clip_start is not None else []
-        end_args = ["-to", str(clip_end)] if clip_end is not None else []
-        pp_args = {"default": start_args + end_args}
+        base["download_ranges"] = yt_dlp.utils.download_range_func(None, [(clip_start or 0, clip_end if clip_end is not None else float("inf"))])
+        base["force_keyframes_at_cuts"] = True
 
     if subtitle:
-        base["writesubtitles"] = True
-        base["writeautomaticsub"] = True
-        base["subtitleslangs"] = [sub_lang, "en"]
-        base["subtitlesformat"] = "srt"
+        base["writesubtitles"] = not sub_auto
+        base["writeautomaticsub"] = sub_auto
+        base["subtitleslangs"] = [sub_lang]
+        base["subtitlesformat"] = "best"
 
     if mode == "audio":
         opts = {
             **base,
             "format": "bestaudio/best",
+            "postprocessors": [{"key": "FFmpegExtractAudio", "preferredcodec": "best"}],
         }
         if pp_args:
             opts["postprocessor_args"] = pp_args
@@ -395,6 +409,8 @@ def build_ydl_opts(mode, fmt_id, outdir, clip_start=None, clip_end=None, subtitl
             "format": "bestaudio/best",
             "postprocessors": [postprocessor],
         }
+        if mode in {"opus", "ogg"}:
+            opts["postprocessor_args"] = {"extractaudio+ffmpeg_o": ["-ac", "2"]}
         if pp_args:
             opts["postprocessor_args"] = pp_args
         return opts
@@ -417,13 +433,24 @@ def build_ydl_opts(mode, fmt_id, outdir, clip_start=None, clip_end=None, subtitl
             )
     else:
         fmt_str = f"{fmt_id}+bestaudio/{fmt_id}/bestvideo*+bestaudio/best"
+    if height:
+        fmt_str = f"bestvideo[height<={height}]+bestaudio/best[height<={height}]"
+    if compatible and target_format == "mp4":
+        cap = f"[height<={height}]" if height else ""
+        fmt_str = f"bestvideo[vcodec^=avc1]{cap}+bestaudio[acodec^=mp4a]/best[vcodec^=avc1][acodec^=mp4a]{cap}"
     audio_codec = "libopus" if target_format == "webm" else "aac"
     merger = ["-c:v", "copy", "-c:a", audio_codec, "-b:a", "192k"]
-    opts_pp = {"merger": merger, **pp_args} if pp_args else {"merger": merger}
+    codecs = {
+        "webm": ["-c:v", "libvpx-vp9", "-crf", "30", "-b:v", "0", "-c:a", "libopus"],
+        "mov": ["-c:v", "libx264", "-crf", "20", "-c:a", "aac"],
+        "avi": ["-c:v", "mpeg4", "-q:v", "4", "-c:a", "libmp3lame"],
+        "mp4": ["-c:v", "libx264", "-crf", "20", "-c:a", "aac", "-movflags", "+faststart"],
+    }
+    opts_pp = {"videoconvertor+ffmpeg_o": codecs.get(target_format, ["-c", "copy"])}
     return {
         **base,
         "format": fmt_str,
-        "merge_output_format": target_format,
+        "merge_output_format": "mkv",
         "postprocessors": [
             {"key": "FFmpegVideoConvertor", "preferedformat": target_format},
             {"key": "FFmpegMetadata"},
@@ -448,7 +475,7 @@ def progress_hook(data):
             eta=eta,
         )
     elif status == "finished":
-        emit("progress", progress=0.99, percent="99%", status="Isleniyor")
+        emit("progress", progress=0.99, percent="99%", status="İşleniyor")
 
 
 def command_analyze(payload):
@@ -457,7 +484,18 @@ def command_analyze(payload):
     emit("status", message="Video analiz ediliyor")
     info = get_video_info(url, payload.get("cookiesPath", ""))
     formats = build_format_list(info, mode)
-    qualities = [{"label": label, "id": fmt_id} for label, fmt_id in formats]
+    qualities = []
+    for label, fmt_id in formats:
+        source = next((f for f in info.get("formats", []) if f.get("format_id") == fmt_id), {})
+        size = source.get("filesize") or source.get("filesize_approx")
+        # Video-only streams also need an audio track, so label the combined size as estimated.
+        if size and source.get("acodec") == "none":
+            audio = [f.get("filesize") or f.get("filesize_approx") or 0 for f in info.get("formats", []) if f.get("vcodec") == "none"]
+            size += max(audio, default=0)
+        qualities.append({"label": label, "id": fmt_id, "estimatedSize": fmt_bytes(size) if size else estimate_size(label, mode, info.get("duration"))})
+    subtitles = [{"value": f"{kind}:{lang}", "label": f"{tracks[0].get('name', lang) if tracks else lang} ({'Otomatik' if kind == 'auto' else 'Hazırlanmış'})"}
+                 for kind, source in [("manual", info.get("subtitles", {})), ("auto", info.get("automatic_captions", {}))]
+                 for lang, tracks in source.items() if lang != "live_chat"]
     selected = qualities[0]["label"] if qualities else ""
     emit(
         "result",
@@ -472,6 +510,7 @@ def command_analyze(payload):
         views=info.get("view_count", 0) or 0,
         thumbnail=info.get("thumbnail", ""),
         qualities=qualities,
+        subtitles=subtitles,
         selectedQuality=selected,
         estimatedSize=estimate_size(selected, mode, info.get("duration", 0) or 0),
     )
@@ -484,8 +523,14 @@ def command_download(payload):
     quality_label = payload.get("quality", "")
     os.makedirs(outdir, exist_ok=True)
 
-    emit("status", message="Video bilgisi aliniyor")
+    emit("status", message="Video bilgisi alınıyor")
     info = get_video_info(url, payload.get("cookiesPath", ""))
+    start, end = parse_time(payload.get("clipStart", "")), parse_time(payload.get("clipEnd", ""))
+    if end is not None and end <= (start or 0):
+        raise ValueError("Bitiş zamanı başlangıçtan büyük olmalı.")
+    duration = info.get("duration")
+    if duration and ((start or 0) >= duration or (end is not None and end > duration)):
+        raise ValueError("Klip aralığı video süresini aşıyor.")
     formats = build_format_list(info, mode)
     selected_label, fmt_id = choose_format(formats, quality_label)
     if not fmt_id:
@@ -503,14 +548,17 @@ def command_download(payload):
         quality_label=selected_label,
         cookiefile=payload.get("cookiesPath", ""),
         downloaded_files=downloaded_files,
+        compatible=bool(payload.get("compatible")),
+        sub_auto=bool(payload.get("subAuto")),
     )
-    emit("status", message=f"Indirme basladi: {mode.upper()} / {selected_label}")
+    emit("status", message=f"İndirme başladı: {mode.upper()} / {selected_label}")
     with yt_dlp.YoutubeDL(opts) as ydl:
         ydl.download([url])
 
     filepath = next((item for item in reversed(downloaded_files) if os.path.exists(item)), "")
-    record = add_history(info.get("title", ""), mode, selected_label, url)
-    stats = update_stats(mode)
+    filesize = os.path.getsize(filepath) if filepath else 0
+    record = add_history(info.get("title", ""), mode, selected_label, url, filepath, filesize)
+    stats = update_stats(mode, filesize)
     emit("done", message="Indirme tamamlandi", record=record, stats=stats, outdir=outdir, filepath=filepath)
 
 
@@ -579,7 +627,25 @@ def command_update_ytdlp(_payload):
     )
 
 
+def command_playlist(payload):
+    opts = with_cookiefile({"quiet": True, "extract_flat": "in_playlist", "skip_download": True, "socket_timeout": 15}, payload.get("cookiesPath"))
+    with yt_dlp.YoutubeDL(opts) as ydl:
+        info = ydl.extract_info(payload.get("url", ""), download=False)
+    entries = []
+    for entry in info.get("entries") or []:
+        if not entry:
+            continue
+        url = entry.get("webpage_url") or entry.get("url", "")
+        if not url.startswith(("http://", "https://")):
+            continue
+        duration = entry.get("duration") or 0
+        estimated = estimate_bytes(payload.get("quality", "720p"), payload.get("mode", "mp4"), duration)
+        entries.append({"url": url, "title": entry.get("title", url), "duration": duration, "estimatedBytes": estimated, "estimatedSize": fmt_bytes(estimated) if estimated else ""})
+    emit("result", title=info.get("title", "Oynatma listesi"), entries=entries)
+
+
 COMMANDS = {
+    "playlist": command_playlist,
     "analyze": command_analyze,
     "download": command_download,
     "history": command_history,
