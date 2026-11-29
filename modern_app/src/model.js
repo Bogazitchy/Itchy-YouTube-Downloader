@@ -1,3 +1,6 @@
+import packageInfo from "../package.json";
+export const appVersion = packageInfo.version;
+
 export const formats = [
   "mp4",
   "mkv",

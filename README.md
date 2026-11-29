@@ -6,12 +6,12 @@
 
 **Linkten dosyaya. Windows için video ve ses indirme uygulaması.**
 
-[![Sürüm](https://img.shields.io/badge/sürüm-2.1.0-087b55?style=for-the-badge)](https://github.com/Bogazitchy/Itchy-YouTube-Downloader/releases/tag/v2.1.0)
+[![Sürüm](https://img.shields.io/badge/sürüm-2.1.1-087b55?style=for-the-badge)](https://github.com/Bogazitchy/Itchy-YouTube-Downloader/releases/tag/v2.1.1)
 [![Windows](https://img.shields.io/badge/Windows-10%20%2F%2011-0078D4?style=for-the-badge)](https://github.com/Bogazitchy/Itchy-YouTube-Downloader/releases/latest)
 [![React](https://img.shields.io/badge/React-19-20232A?style=for-the-badge&logo=react)](modern_app/src)
-[![Electron](https://img.shields.io/badge/Electron-39-47848F?style=for-the-badge&logo=electron)](modern_app/electron)
+[![Electron](https://img.shields.io/badge/Electron-45-47848F?style=for-the-badge&logo=electron)](modern_app/electron)
 
-[**Windows için indir**](https://github.com/Bogazitchy/Itchy-YouTube-Downloader/releases/latest) · [Yenilikler](RELEASE_NOTES_v2.1.0.md) · [Hata bildir](https://github.com/Bogazitchy/Itchy-YouTube-Downloader/issues)
+[**Windows için indir**](https://github.com/Bogazitchy/Itchy-YouTube-Downloader/releases/latest) · [Yenilikler](RELEASE_NOTES_v2.1.1.md) · [Hata bildir](https://github.com/Bogazitchy/Itchy-YouTube-Downloader/issues)
 
 </div>
 
@@ -19,7 +19,7 @@
 
 ## Uygulamaya Bakış
 
-<img src="docs/images/itchy-showcase.gif" alt="ITCHY 2.1.0: indirme, kuyruk ve ayarlar ekranları" width="100%">
+<img src="docs/images/itchy-showcase.gif" alt="ITCHY 2.1.1: indirme, kuyruk ve ayarlar ekranları" width="100%">
 
 | İndir ve önizle | Açık tema ve ayarlar |
 |:---:|:---:|
@@ -27,7 +27,16 @@
 | **Yönetilebilir kuyruk** | **Format seçimi** |
 | ![Kuyruk](docs/images/app-queue.png) | ![Formatlar](docs/images/format-menu.png) |
 
-Görseller paketli v2.1.0 uygulamasından alınmıştır; önizlemede yerel test videosu kullanılır.
+Görseller paketli v2.1.1 uygulamasından alınmıştır; önizlemede yerel test videosu kullanılır.
+
+## v2.1.1 Bakım Güncellemesi
+
+- Electron 45.5.0 ve yt-dlp 2026.11.23; uyumlu React, test ve paketleme bağımlılıkları güncellendi.
+- Eski bir kullanıcı yt-dlp kopyası artık yeni kurulumdaki motoru geriye düşürmez. Daha yeni bir kullanıcı sürümü varsa kullanılır; yüklenemiyorsa paketli motora dönülür.
+- Sürüm etiketi doğrudan paket sürümünden okunur; ana ekran ve ayarlar aynı sürümü gösterir.
+- Türkçe kalite/güncelleme metinleri düzeltildi. Kalan süre bilinmiyorsa yanıltıcı sıfır gösterilmez.
+
+Tasarım, kuyruk, geçmiş ve indirme tercihleri korunur. [Ayrıntılı sürüm notları](RELEASE_NOTES_v2.1.1.md).
 
 ## v2.1.0 ile Gelenler
 
@@ -75,7 +84,7 @@ Destek, sitenin erişim koşullarına ve güncel yt-dlp çıkarıcısına bağl�
 ## Kurulum
 
 1. [Son sürümü](https://github.com/Bogazitchy/Itchy-YouTube-Downloader/releases/latest) açın.
-2. `Itchy.Video.Downloader.Setup.2.1.0.exe` dosyasını indirin ve çalıştırın.
+2. `Itchy.Video.Downloader.Setup.2.1.1.exe` dosyasını indirin ve çalıştırın.
 3. Kurulumdan sonra ITCHY Video Downloader'ı açın.
 
 Windows 10/11 x64 içindir. Python veya Node.js kurmanız, terminal ya da tarayıcı açmanız gerekmez. Electron arayüzü, Python motoru ve FFmpeg kurulum paketindedir. Çevrimiçi analiz/indirme ve güncelleme kontrolü için internet gerekir. Kurulum kullanıcı hesabına yapılır; yönetici izni istemez.
@@ -109,7 +118,7 @@ npm run package
 node tests/packaged-smoke.cjs
 ```
 
-Arayüz testleri Microsoft Edge ile çalışır. Paketli uygulama testi geçici profil kullanır. `npm run package` çıktısı `dist-modern/Itchy Video Downloader Setup 2.1.0.exe` dosyasıdır.
+Arayüz testleri Microsoft Edge ile çalışır. Paketli uygulama testi geçici profil kullanır. `npm run package` çıktısı `dist-modern/Itchy Video Downloader Setup 2.1.1.exe` dosyasıdır. Paketleme sırasında kullanılan Python ortamında güncel `requirements.txt` ve PyInstaller kurulu olmalıdır.
 
 | Katman | Konum |
 |---|---|
@@ -120,4 +129,4 @@ Arayüz testleri Microsoft Edge ile çalışır. Paketli uygulama testi geçici 
 | Analiz, indirme, FFmpeg, motor güncelleme | `python_core/worker.py` |
 | Kurulum | `setup.iss` |
 
-Testler yerel örnek medya ve kontrollü arayüz senaryolarını kapsar; tüm sosyal platformların her oturum/erişim durumu için garanti değildir. Ayrıntılar [sürüm notlarında](RELEASE_NOTES_v2.1.0.md).
+Testler yerel örnek medya ve kontrollü arayüz senaryolarını kapsar; tüm sosyal platformların her oturum/erişim durumu için garanti değildir. Ayrıntılar [sürüm notlarında](RELEASE_NOTES_v2.1.1.md).

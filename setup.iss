@@ -5,7 +5,7 @@
 ; 3. "C:\Program Files (x86)\Inno Setup 6\ISCC.exe" ..\setup.iss
 
 #define AppName "Itchy Video Downloader"
-#define AppVersion "2.1.0"
+#define AppVersion "2.1.1"
 #define AppPublisher "Bogazitchy"
 #define SourceDir "dist-modern\win-unpacked"
 #define AppExeName "Itchy YouTube Downloader.exe"
@@ -22,7 +22,7 @@ DefaultDirName={localappdata}\Programs\Itchy YouTube Downloader
 DefaultGroupName={#AppName}
 DisableProgramGroupPage=yes
 OutputDir=dist-modern
-OutputBaseFilename=Itchy Video Downloader Setup 2.1.0
+OutputBaseFilename=Itchy Video Downloader Setup 2.1.1
 SetupIconFile=logo.ico
 UninstallDisplayIcon={app}\{#AppExeName}
 Compression=lzma2

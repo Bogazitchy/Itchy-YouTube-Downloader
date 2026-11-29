@@ -89,8 +89,8 @@ function createWindow() {
   mainWindow.webContents.on("render-process-gone", (_event, details) => {
     log(`render-process-gone ${JSON.stringify(details)}`);
   });
-  mainWindow.webContents.on("console-message", (_event, level, message) => {
-    log(`renderer console ${level}: ${message}`);
+  mainWindow.webContents.on("console-message", (details) => {
+    log(`renderer console ${details.level}: ${details.message}`);
   });
   mainWindow.webContents.on("did-finish-load", async () => {
     try {

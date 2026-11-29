@@ -1,4 +1,5 @@
 import argparse
+import ast
 import importlib
 import json
 import os
@@ -23,22 +24,40 @@ APP_DIR.mkdir(parents=True, exist_ok=True)
 VENDOR_DIR = APP_DIR / "vendor"
 
 
-def import_yt_dlp():
-    if VENDOR_DIR.exists():
-        sys.path.insert(0, str(VENDOR_DIR))
-        try:
-            return importlib.import_module("yt_dlp")
-        except Exception:
-            try:
-                sys.path.remove(str(VENDOR_DIR))
-            except ValueError:
-                pass
-            for name in list(sys.modules):
-                if name == "yt_dlp" or name.startswith("yt_dlp."):
-                    sys.modules.pop(name, None)
-    import yt_dlp as bundled_yt_dlp
+def version_tuple(value):
+    return tuple(int(part) for part in re.findall(r"\d+", value or "")[:4])
 
-    return bundled_yt_dlp
+
+def vendor_version(directory):
+    try:
+        tree = ast.parse((directory / "yt_dlp" / "version.py").read_text(encoding="utf-8"))
+        for node in tree.body:
+            if isinstance(node, ast.Assign) and any(isinstance(target, ast.Name) and target.id == "__version__" for target in node.targets):
+                return ast.literal_eval(node.value)
+    except (OSError, SyntaxError, ValueError):
+        pass
+    return ""
+
+
+def import_yt_dlp():
+    # Keep a static import so PyInstaller includes the fallback engine.
+    import yt_dlp as bundled_yt_dlp
+    candidate = vendor_version(VENDOR_DIR)
+    if not isinstance(candidate, str) or version_tuple(candidate) <= version_tuple(bundled_yt_dlp.version.__version__):
+        return bundled_yt_dlp
+    bundled_modules = {name: module for name, module in sys.modules.items() if name == "yt_dlp" or name.startswith("yt_dlp.")}
+    for name in bundled_modules:
+        sys.modules.pop(name, None)
+    sys.path.insert(0, str(VENDOR_DIR))
+    try:
+        return importlib.import_module("yt_dlp")
+    except Exception:
+        sys.path.remove(str(VENDOR_DIR))
+        for name in list(sys.modules):
+            if name == "yt_dlp" or name.startswith("yt_dlp."):
+                sys.modules.pop(name, None)
+        sys.modules.update(bundled_modules)
+        return bundled_yt_dlp
 
 
 yt_dlp = import_yt_dlp()
@@ -128,9 +147,9 @@ def build_format_list(info, mode):
     if mode in {"flac", "wav"}:
         return [("Kayıpsız (kaynak kalitesi)", "best")]
     if mode == "audio":
-        return [("En iyi ses  ORIJINAL", "best")]
+        return [("En iyi ses  ORİJİNAL", "best")]
     if mode in AUDIO_FORMATS:
-        return [("320k  EN YUKSEK", "320"), ("256k  YUKSEK", "256"), ("192k  ORTA", "192"), ("128k  DUSUK", "128")]
+        return [("320k  EN YÜKSEK", "320"), ("256k  YÜKSEK", "256"), ("192k  ORTA", "192"), ("128k  DÜŞÜK", "128")]
 
     formats = info.get("formats", [])
     video_formats = {}
@@ -163,7 +182,7 @@ def build_format_list(info, mode):
         format_id = item.get("format_id", "")
         vcodec = item.get("vcodec") or "none"
         if height and height not in standard and format_id and vcodec != "none":
-            results.append((f"{height}p  OZEL", format_id))
+            results.append((f"{height}p  ÖZEL", format_id))
     if results:
         return sorted(dict(results).items(), key=lambda item: int(quality_height(item[0]) or 0), reverse=True)
 
@@ -328,11 +347,6 @@ def quality_height(label):
     return match.group(1) if match else ""
 
 
-def version_tuple(value):
-    parts = re.findall(r"\d+", value or "")
-    return tuple(int(part) for part in parts[:4])
-
-
 def latest_yt_dlp_release():
     with urllib.request.urlopen(PYPI_YTDLP_URL, timeout=12) as response:
         data = json.loads(response.read().decode("utf-8"))
@@ -465,7 +479,7 @@ def progress_hook(data):
         total = data.get("total_bytes") or data.get("total_bytes_estimate", 0)
         downloaded = data.get("downloaded_bytes", 0)
         speed = data.get("speed", 0) or 0
-        eta = data.get("eta", 0) or 0
+        eta = data.get("eta")
         percent = (downloaded / total) if total else 0
         emit(
             "progress",
@@ -534,7 +548,7 @@ def command_download(payload):
     formats = build_format_list(info, mode)
     selected_label, fmt_id = choose_format(formats, quality_label)
     if not fmt_id:
-        raise RuntimeError("Uygun format bulunamadi.")
+        raise RuntimeError("Uygun format bulunamadı.")
 
     downloaded_files = []
     opts = build_ydl_opts(
@@ -559,7 +573,7 @@ def command_download(payload):
     filesize = os.path.getsize(filepath) if filepath else 0
     record = add_history(info.get("title", ""), mode, selected_label, url, filepath, filesize)
     stats = update_stats(mode, filesize)
-    emit("done", message="Indirme tamamlandi", record=record, stats=stats, outdir=outdir, filepath=filepath)
+    emit("done", message="İndirme tamamlandı", record=record, stats=stats, outdir=outdir, filepath=filepath)
 
 
 def command_history(_payload):
@@ -588,9 +602,9 @@ def command_update_ytdlp(_payload):
     current = yt_dlp.version.__version__
     latest, wheel_url = latest_yt_dlp_release()
     if not latest or not wheel_url:
-        raise RuntimeError("yt-dlp guncelleme dosyasi bulunamadi.")
+        raise RuntimeError("yt-dlp güncelleme dosyası bulunamadı.")
     if version_tuple(latest) <= version_tuple(current):
-        emit("result", updated=False, currentVersion=current, latestVersion=latest, message="yt-dlp zaten guncel.")
+        emit("result", updated=False, currentVersion=current, latestVersion=latest, message="yt-dlp zaten güncel.")
         return
 
     emit("status", message=f"yt-dlp indiriliyor: {latest}")
@@ -599,7 +613,7 @@ def command_update_ytdlp(_payload):
         temp_path = Path(temp_dir)
         wheel_path = temp_path / "yt_dlp_latest.whl"
         urllib.request.urlretrieve(wheel_url, wheel_path)
-        emit("status", message="yt-dlp guncellemesi kuruluyor")
+        emit("status", message="yt-dlp güncellemesi kuruluyor")
         extract_dir = temp_path / "extract"
         extract_dir.mkdir()
         with zipfile.ZipFile(wheel_path) as archive:
@@ -622,7 +636,7 @@ def command_update_ytdlp(_payload):
         updated=True,
         currentVersion=current,
         latestVersion=latest,
-        message="yt-dlp guncellendi. Yeni indirmelerde kullanilacak.",
+        message="yt-dlp güncellendi. Yeni indirmelerde kullanılacak.",
         vendorDir=str(VENDOR_DIR),
     )
 

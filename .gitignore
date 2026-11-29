@@ -16,3 +16,4 @@ history.json
 stats.json
 modern_app/test-results/
 modern_app/playwright-report/
+.venv-build/

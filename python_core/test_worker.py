@@ -4,6 +4,7 @@ import http.server
 import io
 import json
 import subprocess
+import sys
 import tempfile
 import threading
 import unittest
@@ -14,6 +15,23 @@ import worker
 
 
 class WorkerTests(unittest.TestCase):
+    def test_vendor_engine_selection(self):
+        for version, broken in [('2000.1.1', True), ('9999.1.1', True), ('9999.1.1', False)]:
+            with self.subTest(version=version, broken=broken), tempfile.TemporaryDirectory() as temp:
+                package = Path(temp) / 'yt_dlp'
+                package.mkdir()
+                (package / 'version.py').write_text(f'__version__ = {version!r}', encoding='utf-8')
+                (package / '__init__.py').write_text('raise RuntimeError("broken engine")' if broken else 'from . import version', encoding='utf-8')
+                script = 'import sys; from pathlib import Path; import worker; worker.VENDOR_DIR = Path(sys.argv[1]); print(worker.import_yt_dlp().version.__version__)'
+                result = subprocess.run([sys.executable, '-c', script, temp], cwd=Path(worker.__file__).parent, text=True, capture_output=True, check=True)
+                expected = worker.yt_dlp.version.__version__ if broken else version
+                self.assertEqual(result.stdout.strip(), expected)
+
+    def test_unknown_eta_is_not_zero(self):
+        with patch.object(worker, 'emit') as emit:
+            worker.progress_hook({'status': 'downloading', 'downloaded_bytes': 1})
+        self.assertIsNone(emit.call_args.kwargs['eta'])
+
     def test_time_validation(self):
         self.assertEqual(worker.parse_time('1:02:03'), 3723)
         self.assertEqual(worker.parse_time('95'), 95)

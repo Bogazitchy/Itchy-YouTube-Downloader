@@ -91,6 +91,9 @@ const { execFileSync } = require("node:child_process");
       page.getByRole("button", { name: "Analiz et", exact: true }),
     ).toBeVisible({ timeout: 30000 });
     const userData = await app.evaluate(({ app }) => app.getPath("userData"));
+    const installedVersion = await app.evaluate(({ app }) => app.getVersion());
+    expect(installedVersion).toBe(require('../package.json').version);
+    console.log('APP_VERSION', installedVersion);
     console.log("USER_DATA", userData);
     if (!userData.startsWith(temp))
       throw new Error("Test profile is not isolated");

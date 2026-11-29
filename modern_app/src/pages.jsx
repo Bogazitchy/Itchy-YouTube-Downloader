@@ -13,7 +13,7 @@ import {
   FileVideo,
 } from "lucide-react";
 import { SoftSelect, PathField, Toggle, LogPanel, Thumbnail } from "./components";
-import { formats, audioFormats, labels, clipRange } from "./model";
+import { formats, audioFormats, labels, clipRange, appVersion } from "./model";
 const formatLabel = (value) =>
   value === "audio" ? "Orijinal ses" : value.toUpperCase();
 export function DownloadPage(p) {
@@ -629,7 +629,7 @@ export function SettingsPage({
       <div className="options-stack">
         <strong>Güncellemeler</strong>
         <span className="muted">
-          ITCHY {appUpdate?.current || "2.1.0"} · yt-dlp{" "}
+          ITCHY {appUpdate?.current || appVersion} · yt-dlp{" "}
           {dependency?.currentVersion || "Kontrol ediliyor"}
         </span>
         <button className="soft-action" disabled={busy} onClick={checkUpdates}>

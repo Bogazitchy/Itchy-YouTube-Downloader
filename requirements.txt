@@ -1,4 +1,4 @@
-yt-dlp>=2024.1.0
+yt-dlp[default]>=2026.11.23
 customtkinter>=5.2.0
 Pillow>=10.0.0
 requests>=2.31.0

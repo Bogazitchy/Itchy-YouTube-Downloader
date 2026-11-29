@@ -12,6 +12,7 @@ import {
 import { DownloadPage, QueuePage, HistoryPage, SettingsPage } from "./pages";
 import {
   defaults,
+  appVersion,
   restoreQueue,
   nextPending,
   clipRange,
@@ -477,7 +478,7 @@ function App() {
           <ThemeIcon size={18} />
           {{ dark: "Koyu", light: "Açık", system: "Sistem" }[prefs.theme]}
         </button>
-        <span className="muted version">v2.1.0</span>
+        <span className="muted version">v{appVersion}</span>
       </aside>
       <section className="workspace">
         <header className="topbar">
